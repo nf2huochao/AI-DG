@@ -82,8 +82,11 @@ function Confirm-CriterionEvidence($Project,$Event,$Text,$Handoff,$HandoffText,$
         } else {
             if ($row.reason -isnot [string] -or !$row.reason.Trim()) { throw "QUALITY_REASON_REQUIRED: $id" }
             if ($rule.method -in $workMethods) {
+                if ($rule.section -and $row.evidence_ref -cne (Get-OutcomeValue $HandoffText 'Delivery Ref')) {
+                    throw "WORK_DELIVERY_MISMATCH: $id"
+                }
                 Test-WorkOutput $rule $actual
-                if ($rule.method -eq 'SCALE_INTEGER' -and !$actual.Equals($row.observation)) { throw 'WORK_OBSERVATION_MISMATCH' }
+                if ($rule.method -eq 'SCALE_INTEGER' -and !$rule.expected.Equals($row.observation)) { throw 'WORK_OBSERVATION_MISMATCH' }
             }
             if ($rule.method -eq 'USER') {
                 if ($row.feedback_ref -isnot [string] -or !$row.feedback_ref.Trim()) { throw "QUALITY_USER_EVIDENCE_REQUIRED: $id" }

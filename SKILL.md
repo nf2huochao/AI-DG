@@ -10,7 +10,7 @@ description: Use when the user explicitly asks AIDG to check research, listing c
 
 ## 非开发工作（仅用户明确请求 AIDG 时）
 
-调研、商品文案和数量测算按[通用工作治理](protocols/general-work.md)处理。已有项目先恢复，简单草稿不建团队，正式交付沿用独立验收。先核对来源和权限，再给结果、反例和待确认事项。用 scripts/check-work-draft.ps1 只读检查草稿，禁止把通过当作用户采纳或外发授权。
+调研、商品文案和数量测算按[通用工作治理](protocols/general-work.md)处理。已有项目先恢复，简单草稿不建团队，正式交付沿用独立验收。先核对来源和权限，再给结果、反例和待确认事项。用 scripts/check-work-draft.ps1 只读检查用户将看到的版本。合并成一份报告后，直接核对对应章节和表格行，不能只查底稿。恢复时如有上次检查回执，先比对版本，指出变化和仍待人工判断的部分。检查通过不代表用户采纳或外发授权。
 
 ## 先判断当前场景
 

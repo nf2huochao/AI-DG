@@ -296,6 +296,10 @@ foreach ($event in $history) {
         if ($state -eq 'HANDOFF') {
             $handoffEvent=$event
             $handoffText=Check-Reference $event 'handoff_ref' $count -TaskArtifact -ReturnText
+            if ($criteria -and @($criteria.Values | Where-Object { $_.section -and $_.method -in $workMethods }).Count) {
+                $delivery=Get-OutcomeValue $handoffText 'Delivery Ref'
+                $null=Read-QualityFile $project $event $receipt delivery $delivery
+            }
         }
         if ($state -in @('REVIEW','PASS','REWORK')) {
             if ($state -eq 'REVIEW') { $reviewDecision=$null }

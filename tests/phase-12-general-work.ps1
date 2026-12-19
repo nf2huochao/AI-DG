@@ -52,11 +52,54 @@ Reject { Draft } 'WORK_PROHIBITED_CLAIM'
 Save copy 'USB-C'
 $ok=Draft
 if ($ok.checked -ne 3 -or $ok.may_publish -or $ok.user_accepted -or $ok.independent_review -or (Get-Item $log).Length) {throw 'Draft crossed authority boundary'}
+# Check the user-facing report even if the separate draft files are still correct.
+Save receipt ($ok | ConvertTo-Json -Depth 5)
+function ResumeDraft { & "$s/check-work-draft.ps1" -ProjectPath $p -RulesRef rules -PreviousReceiptRef receipt | ConvertFrom-Json }
+$report=@"
+## Listing
+USB-C
+## Downloads
+| Downloads | Total (bytes) | Notes |
+| --- | ---: | --- |
+| 10 | 120 | fixture |
+| 100 | 1,200 | waterproof |
+"@
+$sections=@(
+    ($rules[1]+@{section='## Listing'})
+    ($rules[2]+@{section='## Downloads';factor_header='Downloads'})
+)
+foreach ($item in $sections) { $item.evidence_ref='report.md' }
+function CheckReport($text) {
+    Save report.md $text
+    Save sheet ($sections|ConvertTo-Json -Compress)
+    & "$s/check-work-draft.ps1" -ProjectPath $p -RulesRef sheet | ConvertFrom-Json
+}
+if ((CheckReport $report).checked -ne 2) { throw 'Incorrect section coverage' }
+Reject { CheckReport ($report.Replace('120','121')) } 'WORK_OUTPUT_OR_UNIT_MISMATCH'
+Reject { CheckReport ($report.Replace('USB-C','USB-C waterproof')) } 'WORK_PROHIBITED_CLAIM'
+Reject { CheckReport ($report.Replace('bytes','KB')) } 'WORK_TABLE_HEADER'
+Reject { CheckReport ($report.Replace('100 |','10 |')) } 'WORK_TABLE_ROW'
+Reject { CheckReport ($report+"`n## Listing`nUSB-C") } 'WORK_SECTION'
+Reject { CheckReport ($report.Replace('USB-C','').Replace('fixture','USB-C')) } 'WORK_ATTRIBUTE_MISSING'
+if ((ResumeDraft).checked -ne 3) { throw 'Draft recovery failed' }
+Save rules (([IO.File]::ReadAllText("$p/rules"))+' ')
+Reject { ResumeDraft } 'WORK_DRAFT_CHANGED: rules'
+Save rules ($rules|ConvertTo-Json -Compress)
+Save copy 'new USB-C'
+Reject { ResumeDraft } 'WORK_DRAFT_CHANGED: item_copy'
+Save copy 'USB-C'
+Save spec 'USB-C revised'
+Reject { ResumeDraft } 'WORK_DRAFT_CHANGED: source_copy'
+Save spec 'USB-C'
+Reject { CheckReport ($report.Replace('| 10 |','| 11 |')) } 'WORK_TABLE_ROW'
+Save report.md $report
+$rules+=@($sections[1].Clone())
+$rules[-1].id='report'
 $head="PROJECT_ID: work`nTASK_ID: T1`nOutcome ID: PRODUCT`n"
 $l='ISOLATED_TESTED'
 Save contract ($head+"Required Delivery Level: $l`nAcceptance Criteria: memo, copy, size`nStop Condition: draft only`nReview Mode: PER_CRITERION`nRequirement Ref: requirement`nCriteria JSON: "+($rules|ConvertTo-Json -Compress))
 Save requirement 'Fixture: prepare a draft, never distribute'
-Save hand ($head+"Observed Result: local files`nAchieved Delivery Level: $l`nBuild Ref: draft-1")
+Save hand ($head+"Observed Result: local files`nAchieved Delivery Level: $l`nBuild Ref: draft-1`nDelivery Ref: report.md")
 Save review ($head+"Required Delivery Level: $l`nAchieved Delivery Level: $l`nDecision: PASS`nCore End-to-End Evidence: manifest")
 $checks=@(foreach ($r in $rules) {
     @{id=$r.id;evidence_ref=$r.evidence_ref;observation=$r.expected;reason='fixture';verdict='PASS';counter_check='compare pinned input';counter_result='CLEAR'}
@@ -72,6 +115,14 @@ function Emit($state) {
     $null=& "$s/add-relay-event.ps1" -ProjectPath $p -EventPath "$p/event" -ExpectedLogHash (Get-FileHash $log).Hash
 }
 foreach ($state in 'DISPATCH','ACK','WORKING','HANDOFF') { Emit $state }
+Save report.md ($report.Replace('fixture','changed'))
+Reject { Emit REVIEW } 'QUALITY_EVIDENCE_CHANGED: delivery'
+Save report.md $report
+$original=[IO.File]::ReadAllText("$p/manifest")
+Save other.md $report
+Save manifest ($original.Replace('report.md','other.md'))
+Reject { Emit REVIEW } 'WORK_DELIVERY_MISMATCH'
+Save manifest $original
 Save input '{"size":11}'
 Reject { Emit REVIEW } 'QUALITY_EVIDENCE_CHANGED'
 Save input '{"size":12}'
@@ -85,4 +136,4 @@ Save memo 'annual review https://example.org/report 2020-01-01'
 Emit PASS
 $replay=& "$s/check-relay.ps1" -ProjectPath $p
 if ($replay -notmatch 'criterion_reviewed_tasks=1') { throw 'Missing replay' }
-Write-Output 'General work: three methods, eight rejections and relay replay passed. Local fixtures only.'
+Write-Output 'General work: three methods, report checks, recovery and relay replay passed. Local fixtures only.'

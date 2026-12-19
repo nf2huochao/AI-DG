@@ -107,6 +107,8 @@ You retain authority over direction and high-risk actions. The executor is the o
 | Product copy | “Check the spec sheet. Include USB-C and flag any mention of waterproofing. Draft only.” | Misleading claims and suitability for publication |
 | Quantity estimates | “Recompute total bytes for 1,000 complete downloads of a 144,265-byte package.” | Whether the volume is realistic and retries matter |
 
+**Did a number change when you combined the drafts?** Ask `$AIDG` to check the actual Markdown report. For example, “Check the product description section, recalculate the bytes for each download count in the table, and flag changes since the last check.” This works with simple headings and tables. Version comparison needs the previous check receipt.
+
 Draft checks need no team. In a formal review, the reviewer can trace each result to the source used for that delivery. A check cannot authorize publication or establish user acceptance. See [general work checks](protocols/general-work.md).
 
 ### How a task ends

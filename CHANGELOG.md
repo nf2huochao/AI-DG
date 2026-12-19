@@ -4,6 +4,9 @@
 
 ### v1.2.0 候选 · [通用工作治理 / General work](protocols/general-work.md)
 
+- 汇总报告可以按章节核对引文、文案和表格中的数量。正式交接时记录报告指纹，评审必须使用同一份交付稿。草稿恢复可比对上次回执，原有单文件检查继续可用。
+- Check citations, copy and quantity rows in the delivered Markdown report. Review the same file pinned at handoff, or compare a draft with an earlier receipt. Single-file checks remain supported.
+
 草稿只读核查，正式验收复用逐项证据与恢复机制。支持引文出处、文案约束和整数倍测算。真实使用反馈待核实。
 
 Read-only draft checks and formal criterion review now share source, copy and integer scaling checks. User acceptance remains pending.

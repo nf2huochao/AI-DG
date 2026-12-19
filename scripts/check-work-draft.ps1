@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$ProjectPath,[Parameter(Mandatory=$true)][string]$RulesRef)
+param([Parameter(Mandatory=$true)][string]$ProjectPath,[Parameter(Mandatory=$true)][string]$RulesRef,[string]$PreviousReceiptRef)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'project-evidence.ps1')
 . (Join-Path $PSScriptRoot 'review-evidence.ps1')
@@ -18,4 +18,12 @@ foreach ($rule in ($raw | ConvertFrom-Json)) {
     Test-WorkOutput $rule $output
 }
 if (!$ids.Count) { throw 'WORK_LIST_REQUIRED' }
+if ($PSBoundParameters.ContainsKey('PreviousReceiptRef')) {
+    $previous=(Read-QualityFile $project $null @{} previous $PreviousReceiptRef) | ConvertFrom-Json
+    if ($previous.stage -ne 'DRAFT_CHECKED' -or $previous.sha256 -isnot [pscustomobject]) { throw 'WORK_RECEIPT_INVALID' }
+    if ($previous.sha256.rules -ne $hashes.rules) { throw 'WORK_DRAFT_CHANGED: rules' }
+    foreach ($key in $hashes.Keys) {
+        if ($previous.sha256.$key -ne $hashes[$key]) { throw "WORK_DRAFT_CHANGED: $key" }
+    }
+}
 [ordered]@{stage='DRAFT_CHECKED';checked=$ids.Count;independent_review=$false;user_accepted=$false;may_publish=$false;sha256=$hashes} | ConvertTo-Json
