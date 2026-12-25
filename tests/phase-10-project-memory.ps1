@@ -81,6 +81,19 @@ try {
     Relay 'T1' 'DISPATCH' @('F2','BOTH') -Preview
     Assert ((Get-FileHash $log).Hash -eq $hash) 'Preflight wrote a dispatch'
     Relay 'T1' 'DISPATCH' @('F2','BOTH')
+    $brief=@{project_id='local-example';task_id='T1';goal='verify';task='check margin';counterexample='changed price';pending='none';handoff='read inputs';basis=@('F2')}
+    function ExportBrief {
+        Save "$project/brief.json" ($brief | ConvertTo-Json)
+        & "$scripts/get-work-handoff.ps1" -ProjectPath $project -BriefRef brief.json
+    }
+    Reject { ExportBrief } 'HANDOFF_MISSING_TASK_BASIS'
+    $brief.basis=@('F2','BOTH')
+    $brief.task_id='T2'
+    Reject { ExportBrief } 'HANDOFF_TASK_MISMATCH'
+    $brief.task_id='T1'
+    Save "$project/packet.json" (ExportBrief)
+    $match=& "$scripts/get-work-handoff.ps1" -ProjectPath $project -BriefRef brief.json -PacketRef packet.json | ConvertFrom-Json
+    Assert ($match.stage -eq 'LOCAL_CONTEXT_MATCH' -and !$match.may_start_mission) 'Active relay handoff'
     Finish 'T1'
     $before = [IO.File]::ReadAllText($index)
     $eventsBefore = (Get-FileHash $log).Hash

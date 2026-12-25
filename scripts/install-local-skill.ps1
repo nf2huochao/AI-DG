@@ -1,8 +1,12 @@
 [CmdletBinding()]
-param([string]$SourcePath = '', [string]$TargetPath = '', [string[]]$DiscoveryRoots = @(), [switch]$InspectOnly)
+param([string]$SourcePath = '', [string]$TargetPath = '', [string[]]$DiscoveryRoots = @(), [switch]$InspectOnly, [switch]$Portable)
 $ErrorActionPreference = 'Stop'
 if (-not $SourcePath) { $SourcePath = Join-Path $PSScriptRoot '..' }
 $SourcePath = (Resolve-Path -LiteralPath $SourcePath).Path
+if ($Portable) {
+    if (!$TargetPath -or (Split-Path -Leaf $TargetPath) -cne 'aidg') { throw 'PORTABLE_TARGET_REQUIRED: choose a separate host skills/aidg folder' }
+    if (!$DiscoveryRoots.Count) { $DiscoveryRoots = @(Split-Path -Parent $TargetPath) }
+}
 if (-not $TargetPath) { $TargetPath = Join-Path $env:USERPROFILE '.agents\skills\AIDG' }
 $TargetPath = [IO.Path]::GetFullPath($TargetPath)
 if (-not $InspectOnly -and (Test-Path -LiteralPath $TargetPath)) { throw "Target already exists; no files were overwritten: $TargetPath" }
@@ -76,9 +80,16 @@ try {
         $from = Join-Path $SourcePath $relative
         $to = Join-Path $stagingPath $relative
         New-Item -ItemType Directory -Path (Split-Path -Parent $to) -Force | Out-Null
-        Copy-Item -LiteralPath $from -Destination $to
+        $adapt = $Portable -and $relative -in @('SKILL.md','agents/openai.yaml')
+        if ($adapt) {
+            $content = [IO.File]::ReadAllText($from).Replace('$AIDG','$aidg') -creplace '(?m)^name: AIDG(?=\r?$)','name: aidg'
+            [IO.File]::WriteAllText($to,$content,[Text.UTF8Encoding]::new($false))
+            if ([IO.File]::ReadAllText($to) -cne $content) { throw "COPY_VERIFICATION_FAILED: $relative" }
+        } else {
+            Copy-Item -LiteralPath $from -Destination $to
+        }
         $hashes[$relative] = (Get-FileHash -LiteralPath $to -Algorithm SHA256).Hash
-        if ($hashes[$relative] -ne (Get-FileHash -LiteralPath $from -Algorithm SHA256).Hash) { throw "COPY_VERIFICATION_FAILED: $relative" }
+        if (!$adapt -and $hashes[$relative] -ne (Get-FileHash -LiteralPath $from -Algorithm SHA256).Hash) { throw "COPY_VERIFICATION_FAILED: $relative" }
     }
     $revision = $null; $dirty = $null
     if ((Test-Path -LiteralPath (Join-Path $SourcePath '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -88,7 +99,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'SOURCE_STATUS_READ_FAILED' }
         $dirty = [bool]$gitStatus
     }
-    $receipt = [ordered]@{package_version=$package.package_version; source_revision=$revision; source_dirty=$dirty; file_sha256=$hashes; codex_discovery='NOT_TESTED'; platform_communication='NOT_TESTED'}
+    $receipt = [ordered]@{portable=[bool]$Portable; package_version=$package.package_version; source_revision=$revision; source_dirty=$dirty; file_sha256=$hashes; codex_discovery='NOT_TESTED'; platform_communication='NOT_TESTED'}
     [IO.File]::WriteAllText((Join-Path $stagingPath 'INSTALLATION.json'), ($receipt | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
     # Directory.Move fails if a concurrent installation created TargetPath. Never nest/overwrite it.
     [IO.Directory]::Move($stagingPath, $TargetPath)
@@ -102,4 +113,5 @@ try {
 }
 Write-Output 'Local Skill installation: PASS (package copy only; Codex discovery and communication NOT_TESTED)'
 Write-Output "Installed to: $TargetPath"
+if ($Portable) { Write-Output 'Check aidg discovery in the target host. No permissions or team bindings transferred.'; return }
 Write-Output 'Open a new Codex task and invoke $AIDG. If it is not discovered, restart Codex.'

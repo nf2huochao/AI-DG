@@ -1,5 +1,5 @@
 {
-  "package_version": "1.2.0",
+  "package_version": "2.0.0",
   "files": [
     "SKILL.md",
     "LICENSE",
@@ -20,6 +20,8 @@
     "governance/START-HERE.template.md",
     "governance/STARTUP-AUTHORIZATION.template.json",
     "protocols/core-governance.md",
+    "protocols/work-handoff.md",
+    "scripts/get-work-handoff.ps1",
     "protocols/escalation-protocol.md",
     "protocols/external-advisor-audit.md",
     "protocols/relay-contract.json",

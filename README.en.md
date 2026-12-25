@@ -2,6 +2,8 @@
 
 # AI Dev Governance · AI开发治理局
 
+> **V2.0.0 local candidate, unpublished.** [Resume the same project in another local tool](protocols/work-handoff.md) after checking evidence and permissions again. Withdrawn lessons cannot be reused. Installation below stays on v1.2.0 until the release is verified, then switches to `--branch v2.0.0`.
+
 **If you don't read code, how can you tell whether the software AI built does what you asked?**
 
 AI Dev Governance is an open-source Skill for Codex that helps you oversee AI software development. Describe the problem in your own words. The Skill helps you agree on **what to try and what you should see when it works**.

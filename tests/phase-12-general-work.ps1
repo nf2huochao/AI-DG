@@ -53,6 +53,12 @@ Save memo 'annual review https://example.org/report 2020-01-01'
 Save source 'other'
 Reject { Draft } 'WORK_SOURCE_MISMATCH'
 Save source 'annual review'
+foreach ($eol in "`r`n","`n") {
+    Save size "120 bytes$eol"
+    $null=Draft
+    Save size "120 bytes${eol}extra"
+    Reject { Draft } 'WORK_OUTPUT_OR_UNIT_MISMATCH'
+}
 Save size '120 KB'
 Reject { Draft } 'WORK_OUTPUT_OR_UNIT_MISMATCH'
 Save size '120 bytes'

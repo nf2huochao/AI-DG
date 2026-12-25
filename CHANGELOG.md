@@ -1,5 +1,11 @@
 # 更新说明 / Changelog
 
+## v2.0.0 · 本地候选 / Unreleased
+
+- 同一工作区可用脱敏摘要交接。接收端复查任务、有效经验和待批事项，旧单失效时回原项目恢复。原平台权限不转移。
+- 兼容 Windows PowerShell 和 PowerShell 7 对同一内容的 JSON 转义差异，以及单行测算文件结尾的一个换行。 / Accept equivalent JSON escapes and one final line ending on a single numeric result.
+- Recheck a local handoff against current project evidence and withdrawn lessons. No transfer of authority. Optional lowercase `aidg` installation for separate hosts preserves the default Codex `$AIDG` entry.
+
 ## v1.2.0 · 2026-12-25（公开测试）
 
 [发行说明 / Release notes](docs/RELEASE-v1.2.0.md) · [下载运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.2.0/ai-dev-governance-v1.2.0.zip) · [与 v1.1.0 比较](https://github.com/nf2huochao/AI-DG/compare/v1.1.0...v1.2.0)

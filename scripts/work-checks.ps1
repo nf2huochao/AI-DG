@@ -134,5 +134,5 @@ function Test-WorkOutput($Rule,[string]$Text) {
             }
             throw "WORK_CITATION_UNPAIRED: $($Rule.id)"
         }
-    } elseif (!$Text.Equals($Rule.expected)) { throw "WORK_OUTPUT_OR_UNIT_MISMATCH: $($Rule.id)" }
+    } elseif (!($Text -replace '\r?\n\z','').Equals($Rule.expected)) { throw "WORK_OUTPUT_OR_UNIT_MISMATCH: $($Rule.id)" }
 }
