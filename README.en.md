@@ -10,7 +10,7 @@ You can follow and interrupt three separate AI chats. One keeps track of your go
 
 ![Four collaborators in a mountain workshop, responsible for direction, planning, implementation and outside review](docs/images/v1/atelier.webp)
 
-[**v1.1.0 Public Beta**](https://github.com/nf2huochao/AI-DG/releases/tag/v1.1.0) · [Download runtime ZIP](https://github.com/nf2huochao/AI-DG/releases/download/v1.1.0/ai-dev-governance-v1.1.0.zip) · [First use in Chinese](docs/FIRST-USE-ONBOARDING.zh-CN.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/nf2huochao/AI-DG/issues) · [Apache-2.0](LICENSE)
+[**v1.2.0 Public Beta**](https://github.com/nf2huochao/AI-DG/releases/tag/v1.2.0) · [Download runtime ZIP](https://github.com/nf2huochao/AI-DG/releases/download/v1.2.0/ai-dev-governance-v1.2.0.zip) · [First use in Chinese](docs/FIRST-USE-ONBOARDING.zh-CN.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/nf2huochao/AI-DG/issues) · [Apache-2.0](LICENSE)
 
 ## You make the decisions. The team checks the results.
 
@@ -28,7 +28,9 @@ You can follow and interrupt three separate AI chats. One keeps track of your go
 
 Seeing the button leaves the key question open. The reviewer needs to check the text after reopening the app. If the team cannot open the app in its environment, it should mark that step as unverified and tell you how to try it yourself.
 
-**New in v1.1.0 · [Check each requirement](protocols/review-protocol.md)**. Ask “Show me what came back after reopening.” For a critical task the planner records the expected result before work starts, then checks the actual output for this build. Missing results, a different build, or an exact text mismatch block acceptance. You still decide whether the product fits your needs.
+**[New in v1.2.0](docs/RELEASE-v1.2.0.md)** Check model numbers against a spec sheet, pair quotes with their sources and recalculate quantities in the report you will actually use.
+
+**[Check each requirement](protocols/review-protocol.md)**. Ask “Show me what came back after reopening.” For a critical task the planner records the expected result before work starts, then checks the actual output for this build. Missing results, a different build, or an exact text mismatch block acceptance. You still decide whether the product fits your needs.
 
 ## Install and try it
 
@@ -37,7 +39,7 @@ Testing focuses on Windows. Team mode requires Codex to support visible independ
 ### 1. Paste this into Codex to install
 
 ```text
-Install AI Dev Governance (AIDG) from tag v1.1.0 at https://github.com/nf2huochao/AI-DG using scripts/install-local-skill.ps1. Check for both AIDG and the old name ai-dev-governance. If found, stop and explain its location and backup options. Do not overwrite it or migrate any projects. Tell me how to invoke it in a new chat.
+Install AI Dev Governance (AIDG) from tag v1.2.0 at https://github.com/nf2huochao/AI-DG using scripts/install-local-skill.ps1. Check for both AIDG and the old name ai-dev-governance. If found, stop and explain its location and backup options. Do not overwrite it or migrate any projects. Tell me how to invoke it in a new chat.
 ```
 
 In a new Codex chat, type **`$AIDG`** in uppercase and select **AI开发治理局**. If it does not appear, restart Codex and check for duplicate installations. For an existing project, compare policies at a task boundary. Installing the Skill does not upgrade a running team.
@@ -47,7 +49,7 @@ In a new Codex chat, type **`$AIDG`** in uppercase and select **AI开发治理�
 
 ```powershell
 $src = Join-Path $env:TEMP ("ai-dev-governance-" + [guid]::NewGuid())
-git clone --depth 1 --branch v1.1.0 https://github.com/nf2huochao/AI-DG.git $src
+git clone --depth 1 --branch v1.2.0 https://github.com/nf2huochao/AI-DG.git $src
 if ($LASTEXITCODE -ne 0) { throw "GitHub download failed" }
 powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\install-local-skill.ps1")
 ```
@@ -93,21 +95,23 @@ You retain authority over direction and high-risk actions. The executor is the o
 
 ### Can work continue while a change is under review?
 
-**Preview on the main branch. The v1.1.0 package does not include this feature.** Once an import change is ready for review, an idle worker can take on an independent export change. If the import change needs a fix, its original author gets priority. The planner reviews each batch and the lead executor merges and retests the changes.
+**v1.2.0 supports opt-in parallel work.** Once an import change is ready for review, an idle worker can take on an independent export change. If the import change needs a fix, its original author gets priority. The planner reviews each batch and the lead executor merges and retests the changes.
 
 [Parallel work across tasks](protocols/rolling-work.md) is off by default. You can authorize it for one task or explicitly allow reuse within this project, with a worker limit, model and reasoning effort. No extra workers are assigned without independent work. Actual dispatch and wake-up depend on the host platform.
 
 ## Can I use AIDG for work beyond coding?
 
-**Main branch preview for v1.2.0.** The v1.1.0 download and installation commands above do not include this feature. With the source on main, give `$AIDG` your materials and describe what to check.
+**v1.2.0 includes research, product copy and quantity checks.** Give `$AIDG` the source material, the decision you need to make and what to check. One chat is enough for drafts.
 
 | Work | Example request | What still needs judgment |
 | --- | --- | --- |
-| Market research | “Compare the quote, URL and access date in my report with the saved source.” | Source credibility and missing counterexamples |
-| Product copy | “Check the spec sheet. Include USB-C and flag any mention of waterproofing. Draft only.” | Misleading claims and suitability for publication |
+| Market research | “Check each quote against its source and access date. Flag any swapped links in the comparison.” | Source credibility and missing counterexamples |
+| Product copy | “Check USB-C and 5 W against the spec sheet. Flag 15 W in place of 5 W and any mention of waterproofing. Draft only.” | Misleading claims and suitability for publication |
 | Quantity estimates | “Recompute total bytes for 1,000 complete downloads of a 144,265-byte package.” | Whether the volume is realistic and retries matter |
 
 **Did a number change when you combined the drafts?** Ask `$AIDG` to check the actual Markdown report. For example, “Check the product description section, recalculate the bytes for each download count in the table, and flag changes since the last check.” This works with simple headings and tables. Version comparison needs the previous check receipt.
+
+For research, the check compares the actual link destination with the supplied URL. You still need to judge whether the source supports the conclusion.
 
 Draft checks need no team. In a formal review, the reviewer can trace each result to the source used for that delivery. A check cannot authorize publication or establish user acceptance. See [general work checks](protocols/general-work.md).
 
@@ -155,6 +159,7 @@ The project’s `.ai-governance/` folder holds the startup brief, current goal a
 
 | Version | Main changes |
 | --- | --- |
+| [v1.2.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.2.0) | Research, copy and quantity checks, feedback tied to the handoff, opt-in parallel work |
 | [v1.1.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.1.0) | Per-criterion evidence, build and handoff checks, and counterexamples |
 | [v1.0.1](https://github.com/nf2huochao/AI-DG/releases/tag/v1.0.1) | Per-input rechecks, evidence changes, binding history and memory trace |
 | [v1.0.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.0.0) | Built-in PP, project memory, change tracking and outcome review |

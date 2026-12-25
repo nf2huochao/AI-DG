@@ -40,6 +40,15 @@ Reject { Draft } 'WORK_CALCULATION_MISMATCH'
 $rules[2].factor=10
 Save memo 'annual review'
 Reject { Draft } 'WORK_CITATION_MISSING'
+foreach ($badCitation in 'https://example.org/report.bak 2020-01-01',
+    'https://example.org/report?rev=2 2020-01-01',
+    '[https://example.org/report](https://example.org/wrong) 2020-01-01',
+    'https://example.org/report 2020-01-010') {
+    Save memo "annual review $badCitation"
+    Reject { Draft } 'WORK_CITATION_MISSING'
+}
+Save memo 'annual review [original](https://example.org/report) 2020-01-01'
+$null=Draft
 Save memo 'annual review https://example.org/report 2020-01-01'
 Save source 'other'
 Reject { Draft } 'WORK_SOURCE_MISMATCH'
@@ -92,6 +101,41 @@ Save spec 'USB-C revised'
 Reject { ResumeDraft } 'WORK_DRAFT_CHANGED: source_copy'
 Save spec 'USB-C'
 Reject { CheckReport ($report.Replace('| 10 |','| 11 |')) } 'WORK_TABLE_ROW'
+# A partial model or quantity in either file must not prove the approved attribute.
+Save copy 'USB-C2'
+$null=Draft
+$rules[1].required_match='WHOLE'
+Reject { Draft } 'WORK_ATTRIBUTE_MISSING'
+Save copy 'USB-C'
+Save spec 'USB-C2'
+Reject { Draft } 'WORK_ATTRIBUTE_UNSUPPORTED'
+$rules[1].required=@('5 W','v1.1.0')
+Save spec '5 W / v1.1.0'
+foreach ($badCopy in '15 W v1.1.0','0.5 W v1.1.0','5 W v1.1.01','5 W v1.1.0-beta','5 W v1.1.0.1') {
+    Save copy $badCopy
+    Reject { Draft } 'WORK_ATTRIBUTE_MISSING'
+}
+Save copy 'Power: 5 W (v1.1.0).'
+$null=Draft
+$rules[1].required_match='typo'
+Reject { Draft } 'WORK_REQUIRED_MATCH'
+$rules[1].required_match='WHOLE'
+$rules[1].required=@('USB-C')
+Save spec 'USB-C'
+Save copy 'USB-C'
+# A section can contain every required quote and URL with the two links swapped.
+$swapped="2020-01-01`n- [one](https://example.org/other) annual review`n- [two](https://example.org/report) survey"
+Save memo $swapped
+$null=Draft # Existing contracts retain section-wide matching.
+$rules[0].citation_scope='LINE'
+Reject { Draft } 'WORK_CITATION_UNPAIRED'
+Save memo "2020-01-01`n- annual review https://example.org/report https://example.org/other"
+Reject { Draft } 'WORK_CITATION_UNPAIRED'
+Save memo "2020-01-01`r`n- [one](https://example.org/report) annual review`r`n- [two](https://example.org/other) survey"
+$null=Draft
+$rules[0].citation_scope='typo'
+Reject { Draft } 'WORK_CITATION_SCOPE'
+$rules[0].citation_scope='LINE'
 Save report.md $report
 $rules+=@($sections[1].Clone())
 $rules[-1].id='report'
@@ -126,6 +170,13 @@ Save manifest $original
 Save input '{"size":11}'
 Reject { Emit REVIEW } 'QUALITY_EVIDENCE_CHANGED'
 Save input '{"size":12}'
+Save memo $swapped
+Reject { Emit REVIEW } 'WORK_CITATION_UNPAIRED'
+Save memo 'annual review https://example.org/report.bak 2020-01-01'
+Reject { Emit REVIEW } 'WORK_CITATION_MISSING'
+Save memo 'annual review https://example.org/report 2020-01-01'
+Save copy 'USB-C2'
+Reject { Emit REVIEW } 'WORK_ATTRIBUTE_MISSING'
 Save copy 'waterproof USB-C'
 Reject { Emit REVIEW } 'WORK_PROHIBITED_CLAIM'
 Save copy 'USB-C'

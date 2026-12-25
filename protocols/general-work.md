@@ -1,4 +1,4 @@
-# 通用工作治理 · 主分支预览 / General work preview
+# 通用工作治理 / General work · v1.2.0
 
 先确认用户拿成果做什么、谁来判断、哪些不能做。沿用项目当前的目标、批准和停止条件。没有真实业务输入时明确写“样例”，没有反馈时停在待确认。
 
@@ -18,8 +18,8 @@
 ]
 ```
 
-1. 调研核对短引在原件和交付中均存在，且交付写明来源地址、查阅日期。司策令另查来源真伪、时效、反例和遗漏。两家产品对比不足以证明整个市场。
-2. 文案核对每个必需短语在属性原件和文案中均出现，逐字筛查禁用短语，忽略大小写。人工检查同义改写、夸大、否定语义及适用范围。通过不代表获准发布。
+1. 调研核对短引在原件和交付中均存在，且交付写明完整 HTTPS 来源地址和查阅日期（YYYY-MM-DD）。简单 Markdown 行内链接按实际目标检查，显示文字不能代替目标。裸网址请单独一行或用空格隔开。链接参数和路径必须与规则一致。复杂链接格式需人工核对。多来源对照时，每条引文设一条 SOURCE_EXCERPT 规则，增加 `"citation_scope":"LINE"`。一行放一条短引和一个链接，查阅日期可以写在该节开头。来源对调、同一行有多个网址时无法确认归属，应分行核实。旧合同省略该字段时仍按整节或全文核对。司策令另查来源真伪、时效、反例和遗漏。两家产品对比不足以证明整个市场。
+2. 文案核对每个必需短语在属性原件和文案中均出现，新文案涉及型号、版本或数值时，给 COPY_RULES 增加 `"required_match":"WHOLE"`，把完整规格（含单位）放进 required。检查区分大小写，避免把 `15 W` 当成 `5 W`，或把 `v1.1.0-beta` 当成 `v1.1.0`。此模式检查英文、数字及常见型号连接符的边界，不做中文分词、单位换算或矛盾识别。省略该字段时沿用旧的子串匹配。禁用短语始终按子串筛查，忽略大小写。人工检查同义改写、夸大、否定语义及适用范围。通过不代表获准发布。
 3. 测算仅支持 JSON 顶层非负整数乘非负整数。例：`{"size":12}` 乘 10。交付单元格文件只写 `120 bytes`，不带换行。独立复核字段含义、单位、假设和至少一个变化情景。不能推广为财务预测。
 
 ## 交付的是汇总报告时
@@ -46,8 +46,8 @@
 
 在 Skill 目录运行 `./scripts/check-work-draft.ps1 -ProjectPath $project -RulesRef rules.json`。仅做本地只读检查。DRAFT_CHECKED 不授权、不发消息、不追加日志。如果已保存上次成功检查返回的 JSON，恢复时加 `-PreviousReceiptRef receipt.json`，路径相对项目目录。规则、来源或交付稿有变化时停下核对，按报错的项目编号说明差异。确认为新稿后另做检查，保留旧回执。没有回执时只能说明本次结果。回执只用于比对内容，不能证明身份。无需结构化检查时直接交付标注状态的草稿。
 
-正式任务依 [逐项验收协议](review-protocol.md) 在派发前把上述规则压成一行写入 Criteria JSON，去掉 evidence_ref。DISPATCH 锁定各项 source_ref 指纹。HANDOFF 中 Build Ref 填本次交付版本，非代码任务使用版本化成果与复核记录，无需伪造代码提交。REVIEW 的 checks 逐项填写实际 evidence_ref、observation、reason、反证检查及结论。若使用 section，HANDOFF 另写一行 `Delivery Ref: report.md`。交接时固定整份报告的指纹，所有分节检查的 evidence_ref 必须与该路径完全一致。表格测算的 observation 按去掉千位逗号的整数和单位填写，如 `1200 字节`。单文件测算仍与结果原文相同。脚本只检查已列条件。资料不符返工，缺权限阻断，重大分歧升级。需要用户采纳时额外使用 USER 与真实反馈，不用脚本结果代签。
+正式任务依 [逐项验收协议](review-protocol.md) 在派发前把上述规则压成一行写入 Criteria JSON，去掉 evidence_ref。DISPATCH 锁定各项 source_ref 指纹。HANDOFF 中 Build Ref 填本次交付版本，非代码任务使用版本化成果与复核记录，无需伪造代码提交。REVIEW 的 checks 逐项填写实际 evidence_ref、observation、reason、反证检查及结论。若使用 section，HANDOFF 另写一行 `Delivery Ref: report.md`。交接时固定整份报告的指纹，所有分节检查的 evidence_ref 必须与该路径完全一致。表格测算的 observation 按去掉千位逗号的整数和单位填写，如 `1200 字节`。单文件测算仍与结果原文相同。脚本只检查已列条件。资料不符返工，缺权限阻断，重大分歧升级。需要用户采纳时按验收协议使用 USER，逐项核对本人反馈与交付版本。只认可文案不授权上架。
 
 ## English
 
-For a reversible draft, deliver directly and label assumptions and gaps. For sustained work, reuse the existing contract and independent review. The checks above compare a quoted passage with a dated source snapshot, screen listing copy against explicit phrases, or recompute a nonnegative integer quantity times a factor. For a combined Markdown report, specify a unique full `section` heading. For quantities, use one simple pipe table per section with a `factor_header` column followed by the total and its unit as shown above. Pin the report in the handoff with `Delivery Ref` and use that path for every section check. For drafts, `-PreviousReceiptRef` compares the previous local receipt with the current inputs and outputs. A replay checks the recorded source and output hashes. Human reviewers must still assess meaning, contradictory evidence, assumptions and actual usefulness. No check authorizes publication.
+For a reversible draft, deliver directly and label assumptions and gaps. For sustained work, reuse the existing contract and independent review. The checks above compare a quoted passage with a dated source snapshot, screen listing copy against explicit phrases, or recompute a nonnegative integer quantity times a factor. Cite the full HTTPS URL as a standalone token or simple inline Markdown link. The destination must match, including query parameters. The date must appear as YYYY-MM-DD. For new product copy, set `"required_match":"WHOLE"` in COPY_RULES to check complete model, version or quantity strings in both the specification and the draft. Include the unit. This checks common ASCII boundaries. Meaning and unit conversions need separate review. Existing contracts and prohibited phrases retain substring matching. For multi-source comparisons, add `"citation_scope":"LINE"` to each SOURCE_EXCERPT rule. Keep the quote and its only URL on one line. A shared access date can appear in the same section. Omitting this field preserves the original section or document check. Verify complex links manually. For a combined Markdown report, specify a unique full `section` heading. For quantities, use one simple pipe table per section with a `factor_header` column followed by the total and its unit as shown above. Pin the report in the handoff with `Delivery Ref` and use that path for every section check. For drafts, `-PreviousReceiptRef` compares the previous local receipt with the current inputs and outputs. A replay checks the recorded source and output hashes. Human reviewers must still assess meaning, contradictory evidence, assumptions and actual usefulness. No check authorizes publication.

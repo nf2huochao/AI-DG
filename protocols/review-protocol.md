@@ -138,6 +138,16 @@ Criteria JSON: [{"id":"REOPEN","method":"EXACT_TEXT","expected":"note-42"}]
 - `REVIEW` 适合版式等专业判断，记录 observation、reason 和可追溯的证据。非文本成果提供可读记录及受控原件引用，评审者须打开原件核实。
 - `USER` 另需 feedback_ref 指向经授权留存的反馈记录，核实真实发言、版本及批准范围。要求 USER_ACCEPTED 时至少有一项 USER。没有反馈就保留待验，不能替用户决定。
 
+### v1.2.0 用户反馈与交付版本 / Feedback scope
+
+仅在正式任务的 USER 项使用。用户按平常方式回答。评审者核对原对话、说话人、对应成果及条件，经许可仅留存必要的那一条完整答复。每个 feedback_ref 指向该项的本地 JSON 记录，字段如下。
+
+- project_id、task_id、execution_id、handoff_event_id、build_ref 与本次清单完全相同，criterion_id 对应本条检查的 id。
+- source_ref 指向项目内获准保存的答复文本，quote 与该文件全文一致（忽略首尾空白）。decision 仅在明确认可这一项时记 ACCEPT。拒绝、附带未满足条件或没有答复时不得通过。材料无权留存时先停在待验。
+- 记录和原话都要保留指纹。旧评审只读回放会显示 legacy_feedback_reviews 数量。已有结果不补签，未完成的旧评审不能直接追加 PASS，需按原规则返工复核或另开后续任务并保留历史。
+
+For each formal USER check, the reviewer links a local feedback record and the permitted full reply for that criterion. Bind the IDs and build above to this handoff. Only an explicit acceptance of that item qualifies. Keep original feedback private. The checker compares text and file fingerprints. It cannot authenticate the speaker, interpret intent or authorize publication.
+
 ### 交接与验收
 
 执造者在原 HANDOFF 中增写 `Build Ref: fixed`（示例，实际填写本次可核实的提交或产物版本）。提供真实观测、交付层级及失败记录。司策令独立查看原件，必要时复现，再写 REVIEW。通过时上述 Review Contract 中的 `Core End-to-End Evidence` 指向以下格式的 JSON 文件。示例标识仅用于说明，实际取自当前项目、执行、最近交接事件和评审者绑定。

@@ -1,4 +1,4 @@
-# AI开发治理局：首次使用指南（V1.1.0）
+# AI开发治理局：首次使用指南（V1.2.0）
 
 想先把想法说清楚，可以只写提示词。准备组建开发团队时，再确认项目目录和授权范围、核对需求并决定是否开工。
 建立团队时，建文件、核对身份和记录交接都由 Codex 负责。三个对话的真实通信需要核实，你也需要批准启动摘要并授权开工。外参师可按需接入，MCP 可选。
@@ -8,14 +8,22 @@
 在 Windows 上打开 Codex，把下面这句话发给它。新安装默认放在当前用户主目录的 `.agents/skills/AIDG`。使用 Git 下载时需要先安装 Git。
 
 ```text
-请从 https://github.com/nf2huochao/AI-DG 的 v1.1.0 标签安装 AI开发治理局（AIDG），用仓库的 scripts/install-local-skill.ps1 安装运行文件。先检查 AIDG 和旧名 ai-dev-governance，已有版本就停下告诉我来源和备份方案，不要覆盖或迁移项目。完成后告诉我如何在新对话调用。
+请从 https://github.com/nf2huochao/AI-DG 的 v1.2.0 标签安装 AI开发治理局（AIDG），用仓库的 scripts/install-local-skill.ps1 安装运行文件。先检查 AIDG 和旧名 ai-dev-governance，已有版本就停下告诉我来源和备份方案，不要覆盖或迁移项目。完成后告诉我如何在新对话调用。
 ```
 
-也可以[下载 v1.1.0 运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.1.0/ai-dev-governance-v1.1.0.zip)。解压后在包含 `SKILL.md` 的目录打开 Codex，让它运行 `scripts/install-local-skill.ps1`。安装完成后切回自己的项目目录。
+也可以[下载 v1.2.0 运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.2.0/ai-dev-governance-v1.2.0.zip)。解压后在包含 `SKILL.md` 的目录打开 Codex，让它运行 `scripts/install-local-skill.ps1`。安装完成后切回自己的项目目录。
 
 已经安装过旧版时，请先让 Codex 核对当前版本和路径，确认备份方案后再把旧版移出技能扫描目录。不要在进行中的任务里替换项目规则。用新对话核对新版本，已有项目在交接结束后单独决定是否迁移。
 
 安装后新建 Codex 对话，输入全大写的 `$AIDG` 或从 Skill 选择器选择“AI开发治理局”。找不到时重启 Codex 再试一次。
+
+### 如果只想检查一份草稿
+
+把可分享的规格表和商品介绍交给当前对话，发送下面这句话。
+
+> $AIDG 对照规格表检查这份商品介绍，告诉我哪些型号或数字写错了，哪些说法没有依据。只审稿，不发布。
+
+应看到有依据的内容、发现的差异和需要人工判断的地方。如果缺材料，补充相应原件即可，无需创建团队或填写技术表格。认可草稿不等于授权上架。
 
 ### 如果只想先写提示词
 

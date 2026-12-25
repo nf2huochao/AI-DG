@@ -40,6 +40,29 @@ function Read-ReviewCriteria($Project,$Event,$Text,$Outcome,$Receipt) {
     return $criteria
 }
 
+function Confirm-UserFeedback($Project,$Event,$Receipt,$Context,$Row) {
+    $id=$Row.id
+    if ($Row.feedback_ref -isnot [string] -or !$Row.feedback_ref.Trim()) { throw "QUALITY_USER_EVIDENCE_REQUIRED: $id" }
+    $raw=Read-QualityFile $Project $Event $Receipt "feedback_$id" $Row.feedback_ref
+    # Preserve pre-upgrade reviews, but flag them separately and never use them for a new PASS.
+    $key="reply_$id"
+    if ($null -eq $Receipt -and !$Event.quality_hashes.$key) { return $false }
+    if ($raw -notmatch '^\s*\{') { throw "QUALITY_FEEDBACK_RECORD: $id" }
+    $feedback=$raw | ConvertFrom-Json
+    foreach ($field in 'project_id','task_id','execution_id','handoff_event_id','build_ref','criterion_id') {
+        $expected=if ($field -eq 'criterion_id') { $id } else { $Context[$field] }
+        if ($feedback.$field -isnot [string] -or $feedback.$field -cne $expected) {
+            throw "QUALITY_FEEDBACK_CONTEXT: $field"
+        }
+    }
+    if ($feedback.decision -isnot [string] -or $feedback.decision -cne 'ACCEPT') { throw "QUALITY_FEEDBACK_PENDING: $id" }
+    $reply=Read-QualityFile $Project $Event $Receipt $key $feedback.source_ref
+    if ($feedback.quote -isnot [string] -or !$reply.Trim().Equals($feedback.quote.Trim())) {
+        throw "QUALITY_FEEDBACK_QUOTE: $id"
+    }
+    return $true
+}
+
 function Confirm-CriterionEvidence($Project,$Event,$Text,$Handoff,$HandoffText,$Outcome,$Criteria,$Receipt) {
     Confirm-OutcomeLinks $Outcome $HandoffText $Text
     $ref=Get-OutcomeValue $Text 'Core End-to-End Evidence'
@@ -60,6 +83,7 @@ function Confirm-CriterionEvidence($Project,$Event,$Text,$Handoff,$HandoffText,$
     if ($null -ne $report.unresolved -and ($report.unresolved -isnot [array] -or $report.unresolved.Count)) {
         throw 'QUALITY_UNRESOLVED: report'
     }
+    $legacyFeedback=$false
     $seen=@{}
     $outputs=@{}
     foreach ($row in $report.checks) {
@@ -88,10 +112,10 @@ function Confirm-CriterionEvidence($Project,$Event,$Text,$Handoff,$HandoffText,$
                 Test-WorkOutput $rule $actual
                 if ($rule.method -eq 'SCALE_INTEGER' -and !$rule.expected.Equals($row.observation)) { throw 'WORK_OBSERVATION_MISMATCH' }
             }
-            if ($rule.method -eq 'USER') {
-                if ($row.feedback_ref -isnot [string] -or !$row.feedback_ref.Trim()) { throw "QUALITY_USER_EVIDENCE_REQUIRED: $id" }
-                $null=Read-QualityFile $Project $Event $Receipt "feedback_$id" $row.feedback_ref
+            if ($rule.method -eq 'USER' -and !(Confirm-UserFeedback $Project $Event $Receipt $context $row)) {
+                $legacyFeedback=$true
             }
         }
     }
+    return $legacyFeedback
 }

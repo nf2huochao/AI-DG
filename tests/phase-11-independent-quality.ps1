@@ -160,5 +160,41 @@ foreach ($item in $feedback.checks) { $item.reason='Fixture rubric checked again
 Reject { FeedbackPreview } 'QUALITY_USER_EVIDENCE_REQUIRED'
 $feedback.checks[1].feedback_ref='response.txt'
 Save 'response.txt' 'Synthetic feedback fixture only; no actual user acceptance'
+Reject { FeedbackPreview } 'QUALITY_FEEDBACK_RECORD'
+# Local structural fixtures only. The script cannot authenticate a user's decision.
+$answer=@{project_id='sample';task_id='T2';execution_id='run-T2';build_ref='fixed';handoff_event_id='HANDOFF-feedback'
+    criterion_id='REOPEN';decision='ACCEPT';source_ref='reply.txt';quote='Fixture: reopening meets the agreed check.'}
+function StoreAnswer { Save 'response.txt' ($answer|ConvertTo-Json -Compress) }
+Save 'reply.txt' $answer.quote
+foreach ($key in 'project_id','task_id','execution_id','build_ref','handoff_event_id','criterion_id') {
+    $old=$answer[$key]
+    $answer[$key]='other'
+    StoreAnswer
+    Reject { FeedbackPreview } "QUALITY_FEEDBACK_CONTEXT: $key"
+    $answer[$key]=$old
+}
+$answer.decision='REWORK'
+StoreAnswer
+Reject { FeedbackPreview } 'QUALITY_FEEDBACK_PENDING'
+$answer.decision='ACCEPT'
+StoreAnswer
+Save 'reply.txt' ('Not accepted. '+$answer.quote)
+Reject { FeedbackPreview } 'QUALITY_FEEDBACK_QUOTE'
+Save 'reply.txt' $answer.quote
 FeedbackPreview
+Submit 'REVIEW' 'r2.md' '-feedback'
+Save 'reply.txt' 'changed'
+Reject { Submit 'PASS' 'r2.md' '-feedback' -Preview } 'QUALITY_EVIDENCE_CHANGED: reply_REOPEN'
+Save 'reply.txt' $answer.quote
+Submit 'PASS' 'r2.md' '-feedback'
+$result=& "$scripts/check-relay.ps1" -ProjectPath $p
+Verify ($result -match 'legacy_feedback_reviews=0' -and $result -match 'platform_attestation=false') 'Missing feedback boundary'
+# Replay a pre-upgrade history without changing the stored log.
+$lines=[IO.File]::ReadAllLines($log)
+$prior=$lines[-2]|ConvertFrom-Json
+$prior.quality_hashes.PSObject.Properties.Remove('reply_REOPEN')
+$lines[-2]=$prior|ConvertTo-Json -Compress -Depth 10
+$legacy=& "$scripts/check-relay.ps1" -ProjectPath $p -EventLines $lines
+Verify ($legacy -match 'legacy_feedback_reviews=1') 'Legacy feedback not visible'
+Reject { & "$scripts/check-relay.ps1" -ProjectPath $p -EventLines $lines -QualityReceipt @{} } 'QUALITY_FEEDBACK_REVIEW_REQUIRED'
 Write-Output "Quality regression passed: $checks negative checks, 1 corrected task, $($timer.ElapsedMilliseconds) ms. No platform or human attestation."

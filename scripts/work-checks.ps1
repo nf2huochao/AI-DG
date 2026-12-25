@@ -1,4 +1,15 @@
 # Deterministic checks only. No fetching, execution of expressions or external actions.
+# Legacy contracts use literal substrings. WHOLE protects model and quantity boundaries.
+function Test-RequiredPhrase([string]$Text,[string]$Phrase,$Mode) {
+    if ($Mode -ne 'WHOLE') { return $Text.Contains($Phrase) }
+    $literal=[regex]::Escape($Phrase)
+    $left='(?<![A-Za-z0-9_+-])(?<![A-Za-z0-9]\.)'
+    $right='(?![A-Za-z0-9_+-]|\.[A-Za-z0-9])'
+    if ($Phrase -match '^[0-9]') { $left+='(?<![0-9],)' }
+    if ($Phrase -match '[0-9]$') { $right+='(?!,[0-9])' }
+    return [regex]::IsMatch($Text,$left+$literal+$right)
+}
+
 function Read-WorkBasis($Project,$Rule,$Event,$Receipt) {
     if ($Rule.PSObject.Properties['section']) {
         if ($Rule.section -isnot [string] -or $Rule.section -notmatch '^#{1,6} [^\r\n]+$' -or
@@ -6,10 +17,20 @@ function Read-WorkBasis($Project,$Rule,$Event,$Receipt) {
             throw "WORK_SECTION_RULE: $($Rule.id)"
         }
     }
+    if ($Rule.PSObject.Properties['citation_scope'] -and ($Rule.method -ne 'SOURCE_EXCERPT' -or
+        $Rule.citation_scope -isnot [string] -or $Rule.citation_scope -cne 'LINE')) {
+        throw "WORK_CITATION_SCOPE: $($Rule.id)"
+    }
+    if ($Rule.PSObject.Properties['required_match'] -and ($Rule.method -ne 'COPY_RULES' -or
+        $Rule.required_match -isnot [string] -or $Rule.required_match -cne 'WHOLE')) {
+        throw "WORK_REQUIRED_MATCH: $($Rule.id)"
+    }
     $src=Read-QualityFile $Project $Event $Receipt "source_$($Rule.id)" $Rule.source_ref
     if ($Rule.method -eq 'SOURCE_EXCERPT') {
         $day=[datetime]::MinValue
-        if ($Rule.source_url -notmatch '^https://\S+$' -or
+        $uri=$null
+        if ($Rule.source_url -isnot [string] -or $Rule.source_url -notmatch '^https://\S+$' -or
+            ![uri]::TryCreate($Rule.source_url,[UriKind]::Absolute,[ref]$uri) -or !$uri.Host -or
             ![datetime]::TryParseExact([string]$Rule.as_of,'yyyy-MM-dd',[cultureinfo]::InvariantCulture,[Globalization.DateTimeStyles]::None,[ref]$day) -or
             $day -gt [datetime]::Today) { throw 'WORK_SOURCE_DATE_OR_URL' }
         if (!$src.Contains($Rule.expected)) { throw 'WORK_SOURCE_MISMATCH' }
@@ -18,7 +39,9 @@ function Read-WorkBasis($Project,$Rule,$Event,$Receipt) {
             if ($Rule.$field -isnot [array] -or !$Rule.$field.Count) { throw 'WORK_COPY_RULES_REQUIRED' }
             foreach ($phrase in $Rule.$field) {
                 if ($phrase -isnot [string] -or !$phrase.Trim()) { throw 'WORK_COPY_RULES_REQUIRED' }
-                if ($field -eq 'required' -and !$src.Contains($phrase)) { throw 'WORK_ATTRIBUTE_UNSUPPORTED' }
+                if ($field -eq 'required' -and !(Test-RequiredPhrase $src $phrase $Rule.required_match)) {
+                    throw "WORK_ATTRIBUTE_UNSUPPORTED: $($Rule.id)"
+                }
             }
         }
     } else {
@@ -86,12 +109,30 @@ function Test-WorkOutput($Rule,[string]$Text) {
     }
     if ($Rule.method -eq 'COPY_RULES') {
         foreach ($phrase in $Rule.required) {
-            if (!$Text.Contains($phrase)) { throw "WORK_ATTRIBUTE_MISSING: $($Rule.id)" }
+            if (!(Test-RequiredPhrase $Text $phrase $Rule.required_match)) { throw "WORK_ATTRIBUTE_MISSING: $($Rule.id)" }
         }
         foreach ($phrase in $Rule.forbidden) {
             if ($Text.IndexOf($phrase,[StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "WORK_PROHIBITED_CLAIM: $($Rule.id)" }
         }
     } elseif ($Rule.method -eq 'SOURCE_EXCERPT') {
-        if (!$Text.Contains($Rule.source_url) -or !$Text.Contains($Rule.as_of) -or !$Text.Contains($Rule.expected)) { throw "WORK_CITATION_MISSING: $($Rule.id)" }
+        # Check the link destination, never a URL displayed as its label.
+        $inlineLink='\[([^\]\r\n]*)\]\(([^)\r\n]*)\)'
+        $targets=$Text -replace $inlineLink, '<$2>'
+        $url=[regex]::Escape($Rule.source_url)
+        $day=[regex]::Escape($Rule.as_of)
+        $urlPattern='(?:^|[\s<("''\uFF1A\uFF08])'+$url+'(?=$|[\s>)"''\u3002\uFF0C\uFF09\uFF1B]|[.,;](?=\s|$))'
+        if ($targets -cnotmatch $urlPattern -or $Text -notmatch "(?<!\d)$day(?!\d)" -or !$Text.Contains($Rule.expected)) {
+            throw "WORK_CITATION_MISSING: $($Rule.id)"
+        }
+        if ($Rule.citation_scope -eq 'LINE') {
+            # A shared access date may head the list. Each quoted line must identify one source.
+            foreach ($line in ($Text -split '\r?\n')) {
+                $links=$line -replace $inlineLink, '<$2>'
+                if ($links -cnotmatch $urlPattern -or [regex]::Matches($links,'(?i)https?://').Count -ne 1) { continue }
+                $visible=($line -replace $inlineLink, '$1') -replace 'https?://\S+', ''
+                if ($visible.Contains($Rule.expected)) { return }
+            }
+            throw "WORK_CITATION_UNPAIRED: $($Rule.id)"
+        }
     } elseif (!$Text.Equals($Rule.expected)) { throw "WORK_OUTPUT_OR_UNIT_MISMATCH: $($Rule.id)" }
 }

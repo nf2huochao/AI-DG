@@ -1,19 +1,18 @@
 # 更新说明 / Changelog
 
-## 未发布 / Unreleased
+## v1.2.0 · 2026-12-25（公开测试）
 
-### v1.2.0 候选 · [通用工作治理 / General work](protocols/general-work.md)
+[发行说明 / Release notes](docs/RELEASE-v1.2.0.md) · [下载运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.2.0/ai-dev-governance-v1.2.0.zip) · [与 v1.1.0 比较](https://github.com/nf2huochao/AI-DG/compare/v1.1.0...v1.2.0)
 
-- 汇总报告可以按章节核对引文、文案和表格中的数量。正式交接时记录报告指纹，评审必须使用同一份交付稿。草稿恢复可比对上次回执，原有单文件检查继续可用。
-- Check citations, copy and quantity rows in the delivered Markdown report. Review the same file pinned at handoff, or compare a draft with an earlier receipt. Single-file checks remain supported.
+### 通用工作治理 / General work
 
-草稿只读核查，正式验收复用逐项证据与恢复机制。支持引文出处、文案约束和整数倍测算。真实使用反馈待核实。
+- [只读核对草稿](protocols/general-work.md)。简单工作不需要组建团队。调研可逐行配对引文和真实链接目标，商品文案可核对完整型号、版本及数量，测算可复算指定行的整数乘积和单位。
+- 直接检查交付报告的指定章节。正式交接时固定交付稿，恢复草稿时可与旧回执比较。
+- [用户反馈](protocols/review-protocol.md)与验收项、本次交付和原话绑定。旧记录保留，未绑定的旧评审不能直接用于新的通过决定。人工仍需核实身份、意思及授权范围。
 
-Read-only draft checks and formal criterion review now share source, copy and integer scaling checks. User acceptance remains pending.
+Review a draft in one chat. Match quotes to link destinations, check model and quantity boundaries, and recompute selected table rows. Review the actual report and compare drafts with previous receipts. New formal USER checks tie each response to its criterion and handoff. Preserve legacy history and verify identity and intent separately.
 
-可通过 [草稿检查脚本](scripts/check-work-draft.ps1) 只读核对材料。[回归用例](tests/phase-12-general-work.ps1)覆盖来源被替换、禁用词、单位错误、退回纠正和记录回放。
-
-The [draft checker](scripts/check-work-draft.ps1) reads local files only. [Regression tests](tests/phase-12-general-work.ps1) cover source changes, prohibited phrases, unit mismatches, corrections and replay.
+[检查脚本 / Draft checker](scripts/check-work-draft.ps1) · [回归用例 / Regression tests](tests/phase-12-general-work.ps1)
 
 ### 持续并行开发 / Parallel work across tasks
 

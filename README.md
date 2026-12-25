@@ -10,7 +10,7 @@ AI开发治理局是一款装在 Codex 里的开源 Skill，帮你监督 AI 开�
 
 ![山水工坊中的四位协作者，从左至右分别负责方向、规划、实现和独立观察](docs/images/v1/atelier.webp)
 
-[**v1.1.0 公开测试版**](https://github.com/nf2huochao/AI-DG/releases/tag/v1.1.0)　·　[下载运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.1.0/ai-dev-governance-v1.1.0.zip)　·　[首次使用](docs/FIRST-USE-ONBOARDING.zh-CN.md)　·　[更新记录](CHANGELOG.md)　·　[反馈问题](https://github.com/nf2huochao/AI-DG/issues)　·　[Apache-2.0](LICENSE)
+[**v1.2.0 公开测试版**](https://github.com/nf2huochao/AI-DG/releases/tag/v1.2.0)　·　[下载运行包](https://github.com/nf2huochao/AI-DG/releases/download/v1.2.0/ai-dev-governance-v1.2.0.zip)　·　[首次使用](docs/FIRST-USE-ONBOARDING.zh-CN.md)　·　[更新记录](CHANGELOG.md)　·　[反馈问题](https://github.com/nf2huochao/AI-DG/issues)　·　[Apache-2.0](LICENSE)
 
 ## 你负责做决定，AI 负责把结果验证清楚
 
@@ -28,7 +28,9 @@ AI开发治理局是一款装在 Codex 里的开源 Skill，帮你监督 AI 开�
 
 如果只看到了按钮，验收就还没结束。负责检查的对话要核对重新打开后的内容。要是当前环境打不开软件，它应该把这一步列为“未验证”，并告诉你怎么试。
 
-**v1.1.0 新增[逐项验收](protocols/review-protocol.md)**。你可以直接问：“重新打开后，实际读到了什么？”关键任务派发前，司策令先记下预期结果，验收时再核对这次交付的原始输出。缺了一项、拿错版本、约定的文字对不上，都不能通过。用起来顺不顺手，仍由你判断。
+**[v1.2.0 更新](docs/RELEASE-v1.2.0.md)**　把商品介绍和规格表交给治理局，检查型号有没有写错。交付报告时也能逐行对照引用来源、复算表格中的数量。
+
+**[逐项验收](protocols/review-protocol.md)**。你可以直接问：“重新打开后，实际读到了什么？”关键任务派发前，司策令先记下预期结果，验收时再核对这次交付的原始输出。缺了一项、拿错版本、约定的文字对不上，都不能通过。用起来顺不顺手，仍由你判断。
 
 ## 安装和第一次使用
 
@@ -37,7 +39,7 @@ AI开发治理局是一款装在 Codex 里的开源 Skill，帮你监督 AI 开�
 ### 1. 复制一句话给 Codex 安装
 
 ```text
-请从 https://github.com/nf2huochao/AI-DG 的 v1.1.0 标签安装 AI开发治理局（AIDG），用仓库的 scripts/install-local-skill.ps1 安装运行文件。先检查 AIDG 和旧名 ai-dev-governance，已有版本就停下告诉我来源和备份方案，不要覆盖或迁移项目。完成后告诉我如何在新对话调用。
+请从 https://github.com/nf2huochao/AI-DG 的 v1.2.0 标签安装 AI开发治理局（AIDG），用仓库的 scripts/install-local-skill.ps1 安装运行文件。先检查 AIDG 和旧名 ai-dev-governance，已有版本就停下告诉我来源和备份方案，不要覆盖或迁移项目。完成后告诉我如何在新对话调用。
 ```
 
 安装完成后，在新 Codex 对话输入 **`$AIDG`**（全大写），选择 **AI开发治理局**。如果找不到，重启 Codex，再检查是否有同名旧版。已有项目请在任务交接结束后核对规则差异，安装新版不会自动升级正在运行的团队。
@@ -47,7 +49,7 @@ AI开发治理局是一款装在 Codex 里的开源 Skill，帮你监督 AI 开�
 
 ```powershell
 $src = Join-Path $env:TEMP ("ai-dev-governance-" + [guid]::NewGuid())
-git clone --depth 1 --branch v1.1.0 https://github.com/nf2huochao/AI-DG.git $src
+git clone --depth 1 --branch v1.2.0 https://github.com/nf2huochao/AI-DG.git $src
 if ($LASTEXITCODE -ne 0) { throw "GitHub download failed" }
 powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\install-local-skill.ps1")
 ```
@@ -93,18 +95,18 @@ $AIDG 用默认角色名建立团队。做一个本地笔记工具。输入文�
 
 ### 一项工作交审时，其他人能继续做吗？
 
-**主分支预览，尚未包含在 v1.1.0 安装包中。** 例如，导入功能交审后，空闲的执行者可以先处理互不依赖的导出功能。导入需要返修时，优先交回原作者。司策令分批检查，主执造者统一合并和复测。
+**v1.2.0 支持按项目授权并行工作。** 例如，导入功能交审后，空闲的执行者可以先处理互不依赖的导出功能。导入需要返修时，优先交回原作者。司策令分批检查，主执造者统一合并和复测。
 
 [持续并行开发](protocols/rolling-work.md)默认关闭。你可以只授权一次，也可以明确允许本项目跨任务复用，并指定人数上限、模型和推理档。没有独立工作就不增派。实际派发与唤醒取决于平台能力。
 
 ## 不写代码，也能用治理局检查工作吗？
 
-**主分支预览 · v1.2.0 候选功能。** 上方 v1.1.0 下载包和安装命令不含这项功能。使用主分支源码时，提供手头的资料，再告诉 `$AIDG` 你想检查什么。
+**v1.2.0 已支持调研、文案和数量测算。** 把材料交给 `$AIDG`，说清楚准备用它做什么、要检查什么。只查草稿时，一个对话就够了。
 
 | 工作 | 你可以这样说 | 还需要人判断什么 |
 | --- | --- | --- |
-| 市场调研 | “对照保存的原文，检查报告里的引文、网址和查阅日期。” | 来源是否可靠，有没有遗漏反例 |
-| 商品文案 | “按规格表检查 USB-C 有没有漏写，别写防水。只给我草稿。” | 表述是否夸大，是否适合上架 |
+| 市场调研 | “对照保存的原文，核对引文和查阅日期，逐行检查有没有把两家公司的原文链接贴反。” | 来源是否可靠，有没有遗漏反例 |
+| 商品文案 | “对照规格表核对 USB-C 和 5 W，别把 15 W 当成 5 W，也别写防水。只给我草稿。” | 表述是否夸大，是否适合上架 |
 | 数量测算 | “单包 144,265 字节，按完整下载 1,000 次复算总字节数。” | 下载次数是否合理，是否还要算重试 |
 
 **几份底稿合成一份报告后，还能查出抄错的数字吗？** 可以让 `$AIDG` 直接检查交付稿。比如「请核对商品介绍那一节，再按下载次数逐行复算表里的字节数，有变动先提醒我。」目前支持简单的 Markdown 章节和表格。需要保留上次检查回执才能比对版本。
@@ -155,6 +157,7 @@ $AIDG 用默认角色名建立团队。做一个本地笔记工具。输入文�
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [v1.2.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.2.0) | 调研、商品文案和测算核对，交付稿与用户反馈版本核验，按授权持续并行 |
 | [v1.1.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.1.0) | 独立质量治理，逐项核对交付版本、原始结果与反例 |
 | [v1.0.1](https://github.com/nf2huochao/AI-DG/releases/tag/v1.0.1) | 按依据逐项复核、验收文件变更检测、历史身份恢复和记忆追溯 |
 | [v1.0.0](https://github.com/nf2huochao/AI-DG/releases/tag/v1.0.0) | 内置 PP、项目记忆、变更追溯和按用户结果验收 |

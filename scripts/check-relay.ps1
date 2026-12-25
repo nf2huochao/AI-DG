@@ -98,6 +98,7 @@ $parkedTasks = @{}
 $outcome=$null
 $outcomeLinkedTasks=0
 $criterionTasks=0
+$legacyFeedbackReviews=0
 . (Join-Path $PSScriptRoot 'review-evidence.ps1')
 function Get-OutcomeValue($Text,$Name) {
     $value=Get-RoleMapField $Text $Name
@@ -308,7 +309,8 @@ foreach ($event in $history) {
                 $reviewEvent=$event
                 $reviewDecision=Get-RoleMapField $reviewText 'Decision'
                 if ($criteria -and $reviewDecision -eq 'PASS') {
-                    Confirm-CriterionEvidence $project $event $reviewText $handoffEvent $handoffText $outcome $criteria $receipt
+                    $legacyFeedback=Confirm-CriterionEvidence $project $event $reviewText $handoffEvent $handoffText $outcome $criteria $receipt
+                    if ($legacyFeedback) { $legacyFeedbackReviews++ }
                 }
             }
         }
@@ -391,6 +393,7 @@ foreach ($event in $history) {
         if ($criteria) {
             if ($reviewDecision -ne 'PASS' -or $reviewEvent.review_ref -cne $event.review_ref -or
                 $reviewEvent.thread_id -cne $event.thread_id) { throw 'QUALITY_REVIEW_MISMATCH' }
+            if ($legacyFeedback -and $null -ne $receipt) { throw 'QUALITY_FEEDBACK_REVIEW_REQUIRED' }
             $criterionTasks++
         }
         if ($outcome) {
@@ -425,4 +428,4 @@ if ($formalCount -eq 0) {
 $completion = if ($previous -eq 'PASS' -and -not $parkedTasks.Count) { 'true' } else { 'false' }
 $waiting = if ($previous -eq 'DISPATCH') { '; runtime_state=WAITING_ACK' } else { '' }
 $evidenceStatus = if ($legacyFormalEvents -eq 0) { 'LOCAL_LINKS_VALID' } else { 'LEGACY_EVIDENCE_GAP' }
-Write-Output "Relay validation: PASS (structure valid; events=$count; formal_events=$formalCount; completed_tasks=0; declared_tasks=$completedTasks; evidence_linked_tasks=$evidenceLinkedTasks; outcome_linked_tasks=$outcomeLinkedTasks; criterion_reviewed_tasks=$criterionTasks; without_criterion_review=$($completedTasks-$criterionTasks); pending_parked_tasks=$($parkedTasks.Count); evidence_status=$evidenceStatus; platform_attestation=false; final_state=$previous; structural_completion=$completion$waiting; validation_source=$validationSource)"
+Write-Output "Relay validation: PASS (structure valid; events=$count; formal_events=$formalCount; completed_tasks=0; declared_tasks=$completedTasks; evidence_linked_tasks=$evidenceLinkedTasks; outcome_linked_tasks=$outcomeLinkedTasks; criterion_reviewed_tasks=$criterionTasks; without_criterion_review=$($completedTasks-$criterionTasks); legacy_feedback_reviews=$legacyFeedbackReviews; pending_parked_tasks=$($parkedTasks.Count); evidence_status=$evidenceStatus; platform_attestation=false; final_state=$previous; structural_completion=$completion$waiting; validation_source=$validationSource)"
