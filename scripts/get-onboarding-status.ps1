@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([string]$ProjectPath, [switch]$AsJson, [string[]]$DiscoveryRoots = @(), [switch]$PromptOnly,
+param([string]$ProjectPath, [switch]$AsJson, [switch]$Brief, [string[]]$DiscoveryRoots = @(), [switch]$PromptOnly,
     [ValidateSet('CORE_ARCHITECT','MISSION_PLANNER','BUILD_EXECUTOR','EXTERNAL_ADVISOR')][string]$Role='CORE_ARCHITECT',
     [string]$MemoryId,
     [ValidateRange(1,32)][int]$ContextLimit=8,
@@ -24,7 +24,7 @@ if ($PromptOnly -or $PlanningIntent -eq 'PromptOnly') {
 if ([string]::IsNullOrWhiteSpace($ProjectPath)) { throw 'PROJECT_PATH_REQUIRED' }
 . (Join-Path $PSScriptRoot 'role-map-parser.ps1')
 . (Join-Path $PSScriptRoot 'project-context.ps1')
-$registry=$null; $events=@()
+$registry=$null; $events=@(); $progress=$null
 $result = [ordered]@{stage='CONFIRM_WORKSPACE'; structure='NOT_CHECKED'; may_start_mission=$false; next_action='请确认要使用的独立项目文件夹。'; diagnostic=$null}
 try {
     if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) {
@@ -126,10 +126,12 @@ try {
                                 $result.next_action='已有人工外审替代记录和开发上下文。由天枢核定位原始人类批准、适用范围及外参师材料，再决定如何接续当前任务；不重走初始化、不把人工外审当 MCP 通过，文件不能自行授权。'
                             }
                             try{
-                                if ($events.event -contains 'WORK_LINE') {
-                                    $result['rolling_work']=& (Join-Path $PSScriptRoot 'check-relay.ps1') -ProjectPath $project -RollingStatus | ConvertFrom-Json
-                                } else {
-                                    $null=& (Join-Path $PSScriptRoot 'check-relay.ps1') -ProjectPath $project
+                                $progress=& (Join-Path $PSScriptRoot 'check-relay.ps1') -ProjectPath $project -Progress
+                                if ($progress.rolling) { $result['rolling_work']=$progress.rolling }
+                                if ($result.stage -eq 'RESUME_RELAY') {
+                                    $step=Get-RelayStep $current.status $progress
+                                    $result['next_owner']=$step[0]
+                                    $result.next_action=$step[1]
                                 }
                             }catch{
                                 $result.stage='REPAIR_RELAY';$result.structure='INVALID'
@@ -210,6 +212,7 @@ if ($registry -and $result.structure -ne 'INVALID') {
 # Run after reconciliation: a planning request never overrides recovery or an existing approval.
 $result['planning']=Get-PlanningAdvice $result $Role $PlanningIntent $PlanningGaps ($PSBoundParameters.ContainsKey('PlanningGaps'))
 if ($result.planning.action -eq 'REVIEW_CHANGE') {
+    $result['next_owner']='CORE_ARCHITECT'
     $result.next_action='保留已有批准和接力进度，只核对变更影响及所需决定。' + $result.planning.question
 }
 # A package release does not update an installed Skill or a project's role copies.
@@ -228,12 +231,16 @@ if ($result.Contains('policy') -and $result.policy.status -ne 'MATCH') {
     $result.next_action += ' 请在任务边界核对规则版本差异，保留已有角色与历史；不要直接覆盖。'
 }
 if ($result.Contains('rolling_work')) {
-    if ($result.stage -ne 'RESUME_RELAY' -or $result.structure -ne 'VALID' -or $result.installation.conflict) {
+    if ($result.stage -ne 'RESUME_RELAY' -or $result.structure -ne 'VALID' -or $result.installation.conflict -or $result.planning.action -eq 'REVIEW_CHANGE') {
         $result.rolling_work.next=$null
         $result.rolling_work.ready_to_refill=$false
     } elseif ($result.rolling_work.lines.Count -and $result.relay_status -eq 'WORKING') {
         $result.next_action+=' 先核对在途预留、真实授权、待审和文件归属；确认可领时优先复用原空闲执行者，不重发。'
     }
+}
+if ($Brief) {
+    Get-WorkBrief $result $progress | ConvertTo-Json -Depth 5
+    return
 }
 if ($AsJson) { $result | ConvertTo-Json -Depth 10 } else {
     Write-Output $result.next_action

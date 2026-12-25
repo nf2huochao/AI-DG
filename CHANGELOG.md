@@ -2,6 +2,10 @@
 
 ## v2.0.0 · 本地候选 / Unreleased
 
+- 可直接对照最终成稿逐项核对，不必新建团队。区分自动检查、专业复核、用户判断和外发许可。复查时定位有变化的输入和交付物。
+- 进度摘要显示最近交付、评审意见、下一责任人、待批任务及历史证据缺口。新增通过记录必须关联原评审，用户验收必须逐项核实反馈。
+- Check one actual deliverable without starting a team. Compare revisions, separate mechanical checks from expert and user judgement, and see who acts next. New passes must match explicit reviews. User acceptance requires linked feedback.
+
 - 同一工作区可用脱敏摘要交接。接收端复查任务、有效经验和待批事项，旧单失效时回原项目恢复。原平台权限不转移。
 - 兼容 Windows PowerShell 和 PowerShell 7 对同一内容的 JSON 转义差异，以及单行测算文件结尾的一个换行。 / Accept equivalent JSON escapes and one final line ending on a single numeric result.
 - Recheck a local handoff against current project evidence and withdrawn lessons. No transfer of authority. Optional lowercase `aidg` installation for separate hosts preserves the default Codex `$AIDG` entry.

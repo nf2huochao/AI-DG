@@ -1,4 +1,4 @@
-# Budgeted, read-only projection. Never write its output back as evidence or authorization.
+﻿# Budgeted, read-only projection. Never write its output back as evidence or authorization.
 . (Join-Path $PSScriptRoot 'project-memory.ps1')
 
 function Read-CurrentFields($Path,$Names) {
@@ -122,4 +122,54 @@ function Read-TaskSnapshot([string]$Path) {
         $format = 'legacy_first_line'
     }
     [pscustomobject]@{file=(Split-Path -Leaf $Path);task_ids=@($ids);format=$format;authenticated=$false}
+}
+
+# Guidance for a real resume event. Never instruct the caller to resend, poll or assume authority.
+function Get-RelayStep($Status,$Progress) {
+    switch ($Status) {
+        DISPATCH { 'BUILD_EXECUTOR'; '已记录派发，尚无接收回执。等真实消息或巡检事件，不重发。' }
+        ACK      { 'BUILD_EXECUTOR'; '已接收，尚无交付。执造者按原任务继续。' }
+        WORKING  { 'BUILD_EXECUTOR'; '正在处理。先核对已完成的改动和在途工作，避免重复执行。' }
+        HANDOFF  { 'MISSION_PLANNER'; '已交付，待司策令对照原要求检查实际成果和反例。' }
+        REVIEW   { 'MISSION_PLANNER'; '已记录评审，尚无最终处置。核对评审原件，不提前宣布完成。' }
+        REWORK   { 'BUILD_EXECUTOR'; '已退修。只修复未满足的要求，复测后重新交付。' }
+        BLOCKED  { 'MISSION_PLANNER'; '已阻断。核实缺口和依赖，按原授权处理或升级。' }
+        ESCALATE { 'CORE_ARCHITECT'; '等待决定。核对已有授权，挂起受影响工作，只推进独立且已获准的事项。' }
+        PASS     {
+            'MISSION_PLANNER'
+            if ($Progress.parked_task_ids.Count) { '本项已记录通过，仍有挂起任务。先核对待批清单，不能直接结项。' }
+            else { '本项已记录通过。对照原目标检查剩余工作，不能据此推断用户验收或项目完成。' }
+        }
+    }
+}
+
+function Get-WorkBrief($State,$Progress) {
+    $out=[ordered]@{
+        stage=$State.stage; next_owner=$State.next_owner; next_action=$State.next_action
+        scope='LOCAL_RECORDS_ONLY'; authority_granted=$false; may_start_mission=$false
+        platform_attestation=$false; user_acceptance='NOT_AUTHENTICATED'
+    }
+    # Conflict, missing evidence and in-progress startup take precedence over the last logged task.
+    if ($State.structure -ne 'VALID' -or $State.stage -notin @('RESUME_RELAY','RECHECK_PROJECT_MEMORY','REVIEW_MISSION','RESUME_PROJECT')) {
+        return $out
+    }
+    $m=$State.memory
+    $out.goal=if ($m.mission.user_outcome) { $m.mission.user_outcome } else { $m.mission.goal }
+    $out.stop_condition=$m.mission.stop_condition
+    $out.affected_tasks=$m.affected_tasks
+    $out.affected_count=$m.affected_count
+    if (!$Progress) { return $out }
+    $out.task=$State.current_task
+    $out.status=$State.relay_status
+    $out.required_level=$Progress.required_level
+    $out.references=[ordered]@{contract=$m.contract_ref;handoff=$Progress.handoff_ref;review=$Progress.review_ref}
+    $out.recorded_decision=$Progress.decision
+    $out.parked_tasks=$Progress.parked_task_ids
+    $out.missing_review_links=$Progress.missing_review_links
+    $out.legacy_feedback_gaps=$Progress.legacy_feedback_gaps
+    if ($Progress.rolling) {
+        $out.pending_reviews=$Progress.rolling.pending_review
+        $out.unconfirmed_sends=$Progress.rolling.reconcile_send
+    }
+    return $out
 }

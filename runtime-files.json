@@ -39,6 +39,7 @@
     "scripts/project-evidence.ps1",
     "scripts/review-evidence.ps1",
     "scripts/work-checks.ps1",
+    "scripts/work-outcome.ps1",
     "scripts/check-work-draft.ps1",
     "protocols/general-work.md",
     "scripts/project-context.ps1",

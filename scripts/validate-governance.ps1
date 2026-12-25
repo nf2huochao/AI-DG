@@ -41,14 +41,8 @@ foreach ($role in @('CORE_ARCHITECT','MISSION_PLANNER','BUILD_EXECUTOR','EXTERNA
     if (@($registry.Rows | Where-Object RoleId -eq $role).Count -ne 1) { throw "ROLE_BINDING_MISSING: $role" }
 }
 
-$eventsPath = Join-Path $governanceRoot 'RELAY_EVENTS.jsonl'
+# Use the same replay as recovery, including roles, transitions and evidence links.
 . (Join-Path $PSScriptRoot 'project-memory.ps1')
 $null = Read-ProjectMemory -Project $project
-$lineNumber = 0
-foreach ($line in (Get-Content -LiteralPath $eventsPath)) {
-    $lineNumber++
-    if ([string]::IsNullOrWhiteSpace($line)) { continue }
-    try { $null = $line | ConvertFrom-Json } catch { throw "Invalid JSON on RELAY_EVENTS.jsonl line $lineNumber" }
-}
-
-Write-Output "Governance validation: PASS ($project)"
+$progress = & (Join-Path $PSScriptRoot 'check-relay.ps1') -ProjectPath $project -Progress
+Write-Output "Governance validation: PASS (local structure only; missing_review_links=$($progress.missing_review_links); legacy_feedback_reviews=$($progress.legacy_feedback_gaps); platform_attestation=false; may_start_mission=false)"

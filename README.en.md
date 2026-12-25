@@ -2,13 +2,19 @@
 
 # AI Dev Governance · AI开发治理局
 
-> **V2.0.0 local candidate, unpublished.** [Resume the same project in another local tool](protocols/work-handoff.md) after checking evidence and permissions again. Withdrawn lessons cannot be reused. Installation below stays on v1.2.0 until the release is verified, then switches to `--branch v2.0.0`.
+**AI says the job is done. Which of your requirements did it actually meet?**
 
-**If you don't read code, how can you tell whether the software AI built does what you asked?**
+AI Dev Governance is an open-source Skill. Give it your instructions and the actual deliverable. It checks each requirement, shows the evidence, flags mismatches and tells you what still needs a decision. **Start in one chat for a quick check. Use separate chats for implementation and review on longer projects.**
 
-AI Dev Governance is an open-source Skill for Codex that helps you oversee AI software development. Describe the problem in your own words. The Skill helps you agree on **what to try and what you should see when it works**.
+For example, attach the specification and the final listing, then ask:
 
-You can follow and interrupt three separate AI chats. One keeps track of your goal, one writes the code, and the third checks the result against your requirements. The reviewer sends failed work back for corrections and flags anything it could not verify. **You can see what is ready to try, what is unfinished and what needs your decision without reading the code.**
+> $AIDG Check this listing against the specification. Verify the model and features. I will decide on tone. Give feedback only. Do not publish.
+
+If the spec says AD-20 and the listing says AD-200, the model needs correction. Other claims still need review. Liking the wording does not authorize publication. In the same workspace, a later check can tell you which inputs or outputs changed.
+
+**For software projects** in Codex environments with real chat communication, the Core Architect keeps track of the goal, the Build Executor implements it, and the Mission Planner reviews the result against the original requirements. An External Advisor can investigate major disagreements. You can check progress and correct course at any time.
+
+> **V2.0.0 local candidate, unpublished.** Preview [deliverable checks](protocols/general-work.md), [read-only progress](protocols/relay-protocol.md) and [local tool handoffs](protocols/work-handoff.md). Installation stays on v1.2.0 until the release is verified, then switches to `--branch v2.0.0`.
 
 ![Four collaborators in a mountain workshop, responsible for direction, planning, implementation and outside review](docs/images/v1/atelier.webp)
 

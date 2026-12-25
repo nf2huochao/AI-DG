@@ -6,6 +6,12 @@
 
 执造者提供实现和 Evidence；司策令依据 TASK Contract 检查；天枢核负责 Mission、Gate 和架构层治理；外参师在需要时独立读取真实工程证据。
 
+## 新记录的最低要求
+
+每个新 REVIEW 的评审原件均需明确 Decision。新增 PASS 必须与 REVIEW 使用同一评审文件、同一司策令线程和明确的 PASS 决定。简短任务也适用。要求用户实际采纳时，派单前选 PER_CRITERION 并包含 USER。交接或验收不得临时把完成层级拔高到 USER_ACCEPTED。通过标准、交付原件和对应的用户原话必须能对上；原话的含义和身份仍要独立核验。
+
+旧日志保留。missing_review_links 或 legacy_feedback_reviews 大于零时，历史有缺证据的记录。核对受影响的结论，不能用旧统计证明当前结果。若在途合同缺 USER 条件而要求用户采纳，保留旧记录，按原有 BLOCKED、升级及获批修订流程处理，不能补写历史。
+
 ## 2. Review Contract
 
 ```text

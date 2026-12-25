@@ -41,11 +41,13 @@ function Relay($task,$state,$refs=@(),$recheck='',[switch]$Preview) {
         if ($recheck) { $evt.rechecks_task_id=$recheck }
     }
     if ($state -eq 'HANDOFF') { $evt.handoff_ref="$task.md"; $evt.target_handle=$evt.target_thread_id='thread-planner-example' }
-    if ($state -in @('REVIEW','PASS')) { $evt.review_ref="$task.md" }
+    if ($state -eq 'REVIEW') { Save "$project/$task-review.md" "PROJECT_ID: local-example`nTASK_ID: $task`nDecision: PASS" }
+    if ($state -in @('REVIEW','PASS')) { $evt.review_ref="$task-review.md" }
     if ($state -eq 'MISSION_COMPLETE') { $evt.role_id='MISSION_PLANNER'; $evt.evidence='fixture' }
     Save $inputFile ($evt | ConvertTo-Json -Compress)
     $null = & "$scripts/add-relay-event.ps1" -ProjectPath $project -EventPath $inputFile -ExpectedLogHash (Get-FileHash $log).Hash -CheckOnly:$Preview
 }
+function Brief { & "$scripts/get-onboarding-status.ps1" -ProjectPath $project -Brief -DiscoveryRoots @($run) | ConvertFrom-Json }
 function Finish($task) { foreach ($state in @('ACK','WORKING','HANDOFF','REVIEW','PASS')) { Relay $task $state } }
 try {
     $null = New-Item -ItemType Directory -Path $project -Force
@@ -94,12 +96,21 @@ try {
     Save "$project/packet.json" (ExportBrief)
     $match=& "$scripts/get-work-handoff.ps1" -ProjectPath $project -BriefRef brief.json -PacketRef packet.json | ConvertFrom-Json
     Assert ($match.stage -eq 'LOCAL_CONTEXT_MATCH' -and !$match.may_start_mission) 'Active relay handoff'
-    Finish 'T1'
+    $summary=Brief
+    Assert ($summary.status -eq 'DISPATCH' -and $summary.next_owner -eq 'BUILD_EXECUTOR' -and !$summary.references.review -and $summary.goal -eq 'ship draft') 'Wrong dispatch guidance'
+    foreach ($step in 'ACK','WORKING','HANDOFF') { Relay 'T1' $step }
+    $summary=Brief
+    Assert ($summary.next_owner -eq 'MISSION_PLANNER' -and $summary.references.handoff -eq 'T1.md' -and !$summary.may_start_mission) 'Handoff hidden'
+    Relay 'T1' REVIEW
+    Relay 'T1' PASS
+    $summary=Brief
+    Assert ($summary.recorded_decision -eq 'PASS' -and $summary.user_acceptance -eq 'NOT_AUTHENTICATED' -and !$summary.authority_granted) 'PASS became user acceptance'
     $before = [IO.File]::ReadAllText($index)
     $eventsBefore = (Get-FileHash $log).Hash
     $v2 = @{id='D2';key='currency';kind='DECISION';state='CONFIRMED';summary='new terms';source_ref='updated.md';approval_ref='approval.md';supersedes='D1';reason='new approved terms'}
     Record $v2
     $state = Status
+    Assert ((Brief).stage -eq 'RECHECK_PROJECT_MEMORY') 'Brief masked stale evidence'
     # The recovery reader must release snapshots so the next role can update them.
     $handle=[IO.File]::Open((Join-Path $g 'CURRENT_PHASE.md'),'Open','Read','None')
     $handle.Dispose()
@@ -219,6 +230,8 @@ try {
     Save "$project/other.md" 'changed again'
     $state = Status
     Assert ($state.stage -eq 'RECONCILE_CURRENT_TASK' -and !$state.current_task -and !$state.memory.current.Count) 'Conflict concealed by projection'
+    $conflict=Brief
+    Assert ($conflict.stage -eq 'RECONCILE_CURRENT_TASK' -and !$conflict.task -and !$conflict.references) 'Brief reused a conflicting snapshot'
     $saved=[IO.File]::ReadAllText($index)
     Save $index ($saved+"{broken`n")
     Reject { & "$scripts/validate-governance.ps1" -ProjectPath $project } 'MEMORY'

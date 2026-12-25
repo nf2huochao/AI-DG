@@ -84,6 +84,10 @@ REVIEW → ESCALATE
 
 其他状态转换均为非法，不能通过改写状态文字绕过。
 
+## 只查进度时
+
+运行 `scripts/get-onboarding-status.ps1 -ProjectPath <项目> -Role <当前角色> -Brief` 获取本地摘要。先看 stage，有冲突先核对原件。status 是实际记录到的步骤，recorded_decision 是评审意见，二者不可互换。待审、在途预留和挂起任务分别处理。已记录的 PASS 不代表用户采纳，详情见[验收协议](review-protocol.md)。只读进度不触发派发、补建或催促。
+
 ## 5. TASK Contract
 
 <a id="outcomes"></a>

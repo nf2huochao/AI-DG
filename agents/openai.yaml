@@ -1,4 +1,4 @@
 interface:
   display_name: "AI开发治理局"
-  short_description: "按需澄清需求、生成提示词，或让团队按目标开发、验收和接力"
-  default_prompt: "$AIDG 帮我理清要做什么、怎样才算做好。如果已有项目，请从上次交接处继续。"
+  short_description: "按要求核对实际成果，说明哪里要改、还缺什么，也能组织长期开发接力"
+  default_prompt: "$AIDG 帮我核对这次要交付的结果，告诉我哪些能确认、哪些还要验证。"

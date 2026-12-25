@@ -18,6 +18,7 @@ function New-Project($name){
         $t=$t -replace "(?m)^\| $id \|.*$", "| $id | $id | $mode | $thread | $thread | BOUND |"
     }
     W $m $t
+    W (Join-Path $g 'review.md') "PROJECT_ID: usage-fixture`nTASK_ID: T1`nDecision: PASS"
     W (Join-Path $g 'task.md') "PROJECT_ID: usage-fixture`nTASK_ID: T1`nSynthetic local regression artifact, not platform evidence.`n"
     $p
 }
@@ -27,7 +28,7 @@ function Event($state){
     $e=[ordered]@{event_id="local-$state";schema_version=2;event=$state;status=$state;project_id='usage-fixture';mission_id='M1';task_id='T1';execution_id='E1';actor=$actor;thread_id=$thread;evidence_ref='.ai-governance/task.md'}
     if($state -eq 'DISPATCH'){$e.contract_ref='.ai-governance/task.md';$e.target_thread_id='te';$e.target_handle='te'}
     if($state -eq 'HANDOFF'){$e.handoff_ref='.ai-governance/task.md';$e.target_thread_id='tp';$e.target_handle='tp'}
-    if($state -in @('REVIEW','PASS','REWORK')){$e.review_ref='.ai-governance/task.md'}
+    if($state -in @('REVIEW','PASS','REWORK')){$e.review_ref='.ai-governance/review.md'}
     $e
 }
 function Append($p,$e,$hash=''){
@@ -117,6 +118,17 @@ try{
         }
         $r=Append $x $pass
         Assert ($r.Code -ne 0 -and $r.Text -match 'REVIEW_DECISION_CONFLICT') 'Missed negative review'
+    }
+    Case 'short reviews need an explicit decision and cannot swap records at PASS' {
+        $short=New-Project 'short'
+        foreach($s in @('DISPATCH','ACK','WORKING','HANDOFF')) { $r=Append $short (Event $s);Assert ($r.Code -eq 0) $r.Text }
+        $empty=Event REVIEW;$empty.review_ref='.ai-governance/task.md'
+        $r=Append $short $empty
+        Assert ($r.Code -ne 0 -and $r.Text -match 'REVIEW_DECISION_REQUIRED') $r.Text
+        $r=Append $short (Event REVIEW);Assert ($r.Code -eq 0) $r.Text
+        $wrong=Event PASS;$wrong.review_ref='.ai-governance/task.md'
+        $r=Append $short $wrong
+        Assert ($r.Code -ne 0 -and $r.Text -match 'QUALITY_REVIEW_MISMATCH') $r.Text
     }
     Case 'validated writer executes the real local relay chain' {
         foreach($s in @('DISPATCH','ACK','WORKING','HANDOFF','REVIEW','PASS')){$r=Append $p (Event $s);Assert ($r.Code -eq 0) $r.Text}

@@ -141,6 +141,8 @@ Verify ($result -match 'criterion_reviewed_tasks=1' -and $result -match 'platfor
 $task='T2'
 $level='USER_ACCEPTED'
 $base=$contract.Replace('T1','T2').Replace('ISOLATED_TESTED',$level)
+Save 'T2.md' (($base -split 'Review Mode:')[0])
+Reject { Submit 'DISPATCH' '' '-no-review' -Preview } 'QUALITY_USER_EVIDENCE_REQUIRED'
 Save 'T2.md' $base
 Reject { Submit 'DISPATCH' '' '-feedback' -Preview } 'QUALITY_USER_EVIDENCE_REQUIRED'
 $rules[0].method='REVIEW'

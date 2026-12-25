@@ -1,4 +1,30 @@
-# 通用工作治理 / General work · v1.2.0
+# 通用工作治理 / General work
+
+## 先查用户要拿去用的那一份
+
+一次性问题当场回答即可。需要保留核对依据或换对话复查时，在已获准的本地目录中，由助手从用户原话整理以下约定。先从目标推导关键要求，再读作者结论。不要替用户增删验收条件。没有文件写入授权就直接核对材料，说明无法持久保存。已有团队的正式任务仍由原接力和验收协议处理。
+
+```json
+{
+  "goal": "确认商品页能否交给运营试用",
+  "stop_condition": "只给修改意见，不上架",
+  "delivery_ref": "商品页.txt",
+  "criteria": [
+    {"id":"model","method":"COPY_RULES","source_ref":"规格表.txt","required":["AD-20"],"forbidden":["防水"],"expected":"只写规格表支持的型号和功能"},
+    {"id":"claims","method":"REVIEW","expected":"独立核对其余性能描述有无依据"},
+    {"id":"tone","method":"USER","expected":"由店主判断语气是否合适"}
+  ]
+}
+```
+
+由助手运行 `./scripts/check-work-draft.ps1 -ProjectPath $project -OutcomeRef goal.json`。这是只读检查。每次只查一份文本成稿，所有条件都绑定 delivery_ref，不接受另填 evidence_ref。需要用户看到的页面、软件实际运行或感官效果时，必须另取对应证据。多个文件分别核对，最后独立检查组合后的成品。单个文件可以是报告，按下方 section 分节。
+
+- 逐项解释 items。MATCH 只说明列出的机械条件相符。COPY_RULES 默认 WHOLE，SOURCE_EXCERPT 默认 LINE，SCALE_INTEGER 只复算指定倍数。EXACT_TEXT 逐字比较整个文本，含空格和换行。REVIEW 与 USER 只登记待判事项，不能以模型评分、自填同意或文件存在结案。
+- NEEDS_EVIDENCE 表示缺原件，CHECK_INPUT 先查输入或约定，REWORK 定位实际不符处。任何一项失败仍要说明其他项的结果。优先处理会改变判断的问题，别让用户给有已知错误的稿子做最终确认。NEEDS_REVIEW 交独立复核，NEEDS_USER 交本人判断。LOCAL_MATCH 从不表示正式通过、获准外发或目标已实现。
+- 允许存档时，将返回的 JSON 原样另存，不覆盖旧回执。恢复时同一目录同一版约定带 `-PreviousReceiptRef first.json` 重查。changed 中 contract、delivery、source_编号 分别表示约定、实际交付或某条来源变化。RECHECK 时先对照差异，不再沿用旧结论。即使主状态是缺资料或返修也要看 changed。回执仅比对内容，不认证身份，不能携带授权。其他项目不要复用。
+- 示例中，若规格表是 AD-20 而成稿是 AD-200，先指出型号错了。改对后说明型号已核对、性能描述还没人独立查、语气待店主判断。不要解释内部字段，也别用“通过率”掩盖关键未满足项。
+
+没有团队也可跨本地工具复查同一工作区。接收方先核实读取权限和外发风险，再用自己的脚本、原件和回执重新核对。既有团队按[正式交接](work-handoff.md)恢复。
 
 先确认用户拿成果做什么、谁来判断、哪些不能做。沿用项目当前的目标、批准和停止条件。没有真实业务输入时明确写“样例”，没有反馈时停在待确认。
 
@@ -20,7 +46,7 @@
 
 1. 调研核对短引在原件和交付中均存在，且交付写明完整 HTTPS 来源地址和查阅日期（YYYY-MM-DD）。简单 Markdown 行内链接按实际目标检查，显示文字不能代替目标。裸网址请单独一行或用空格隔开。链接参数和路径必须与规则一致。复杂链接格式需人工核对。多来源对照时，每条引文设一条 SOURCE_EXCERPT 规则，增加 `"citation_scope":"LINE"`。一行放一条短引和一个链接，查阅日期可以写在该节开头。来源对调、同一行有多个网址时无法确认归属，应分行核实。旧合同省略该字段时仍按整节或全文核对。司策令另查来源真伪、时效、反例和遗漏。两家产品对比不足以证明整个市场。
 2. 文案核对每个必需短语在属性原件和文案中均出现，新文案涉及型号、版本或数值时，给 COPY_RULES 增加 `"required_match":"WHOLE"`，把完整规格（含单位）放进 required。检查区分大小写，避免把 `15 W` 当成 `5 W`，或把 `v1.1.0-beta` 当成 `v1.1.0`。此模式检查英文、数字及常见型号连接符的边界，不做中文分词、单位换算或矛盾识别。省略该字段时沿用旧的子串匹配。禁用短语始终按子串筛查，忽略大小写。人工检查同义改写、夸大、否定语义及适用范围。通过不代表获准发布。
-3. 测算仅支持 JSON 顶层非负整数乘非负整数。例：`{"size":12}` 乘 10。交付单元格文件只写 `120 bytes`，不带换行。独立复核字段含义、单位、假设和至少一个变化情景。不能推广为财务预测。
+3. 测算仅支持 JSON 顶层非负整数乘非负整数。例：`{"size":12}` 乘 10。交付单元格文件只写 `120 bytes`，可有一个末尾换行。独立复核字段含义、单位、假设和至少一个变化情景。不能推广为财务预测。
 
 ## 交付的是汇总报告时
 
@@ -49,5 +75,7 @@
 正式任务依 [逐项验收协议](review-protocol.md) 在派发前把上述规则压成一行写入 Criteria JSON，去掉 evidence_ref。DISPATCH 锁定各项 source_ref 指纹。HANDOFF 中 Build Ref 填本次交付版本，非代码任务使用版本化成果与复核记录，无需伪造代码提交。REVIEW 的 checks 逐项填写实际 evidence_ref、observation、reason、反证检查及结论。若使用 section，HANDOFF 另写一行 `Delivery Ref: report.md`。交接时固定整份报告的指纹，所有分节检查的 evidence_ref 必须与该路径完全一致。表格测算的 observation 按去掉千位逗号的整数和单位填写，如 `1200 字节`。单文件测算仍与结果原文相同。脚本只检查已列条件。资料不符返工，缺权限阻断，重大分歧升级。需要用户采纳时按验收协议使用 USER，逐项核对本人反馈与交付版本。只认可文案不授权上架。
 
 ## English
+
+For one local deliverable use `check-work-draft.ps1 -ProjectPath $project -OutcomeRef goal.json`. Derive criteria from the original request and point delivery_ref at the actual text. Recheck with `-PreviousReceiptRef first.json` in the same workspace. Local matches do not grant authority. REVIEW and USER remain open until assessed independently or by the user. Preserve previous receipts and inspect changed inputs even if another check failed.
 
 For a reversible draft, deliver directly and label assumptions and gaps. For sustained work, reuse the existing contract and independent review. The checks above compare a quoted passage with a dated source snapshot, screen listing copy against explicit phrases, or recompute a nonnegative integer quantity times a factor. Cite the full HTTPS URL as a standalone token or simple inline Markdown link. The destination must match, including query parameters. The date must appear as YYYY-MM-DD. For new product copy, set `"required_match":"WHOLE"` in COPY_RULES to check complete model, version or quantity strings in both the specification and the draft. Include the unit. This checks common ASCII boundaries. Meaning and unit conversions need separate review. Existing contracts and prohibited phrases retain substring matching. For multi-source comparisons, add `"citation_scope":"LINE"` to each SOURCE_EXCERPT rule. Keep the quote and its only URL on one line. A shared access date can appear in the same section. Omitting this field preserves the original section or document check. Verify complex links manually. For a combined Markdown report, specify a unique full `section` heading. For quantities, use one simple pipe table per section with a `factor_header` column followed by the total and its unit as shown above. Pin the report in the handoff with `Delivery Ref` and use that path for every section check. For drafts, `-PreviousReceiptRef` compares the previous local receipt with the current inputs and outputs. A replay checks the recorded source and output hashes. Human reviewers must still assess meaning, contradictory evidence, assumptions and actual usefulness. No check authorizes publication.

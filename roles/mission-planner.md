@@ -14,6 +14,8 @@
 
 ## Responsibilities
 
+先从获批目标写出最可能推翻完成结论的检查，再看交付说明。需要用户确认结果时，派单前用 PER_CRITERION 和 USER。所有 REVIEW 都明确 Decision，后续 PASS 必须引用同一评审原件。向用户解释哪些结果已有依据、哪些仍待复核，区分验收与发布权限。
+
 - 接收并解释 Core Architect 的 Mission，不擅自改变 Phase/Gate。
 - 将 Mission 拆成小范围、可执行、可验收的 TASK。
 - 为每个 TASK 建立 TASK Contract：Goal、Why now、Scope、Out of Scope、Dependencies、Acceptance Criteria、Tests、Evidence、Counter Evidence、Risk Level。

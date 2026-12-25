@@ -8,7 +8,8 @@ param(
     # Only the writer asks for fingerprints of the final prospective event.
     [hashtable]$QualityReceipt,
     [hashtable]$WorkAdvice,
-    [switch]$RollingStatus
+    [switch]$RollingStatus,
+    [switch]$Progress
 )
 
 $ErrorActionPreference = 'Stop'
@@ -99,6 +100,8 @@ $outcome=$null
 $outcomeLinkedTasks=0
 $criterionTasks=0
 $legacyFeedbackReviews=0
+$unconfirmedReviews=0
+$reviewEvent=$handoffEvent=$reviewDecision=$null
 . (Join-Path $PSScriptRoot 'review-evidence.ps1')
 function Get-OutcomeValue($Text,$Name) {
     $value=Get-RoleMapField $Text $Name
@@ -292,7 +295,11 @@ foreach ($event in $history) {
             $outcome=Read-OutcomeContract $event $taskText
             $criteria=Read-ReviewCriteria $project $event $taskText $outcome $receipt
             $handoffText=$null
-            $reviewEvent=$null
+            $reviewEvent=$handoffEvent=$reviewDecision=$null
+            $legacyFeedback=$false
+            if ($null -ne $receipt -and $outcome.Level -eq 'USER_ACCEPTED' -and !$criteria) {
+                throw 'QUALITY_USER_EVIDENCE_REQUIRED: use PER_CRITERION with a USER check'
+            }
         }
         if ($state -eq 'HANDOFF') {
             $handoffEvent=$event
@@ -308,6 +315,9 @@ foreach ($event in $history) {
             if ($state -eq 'REVIEW') {
                 $reviewEvent=$event
                 $reviewDecision=Get-RoleMapField $reviewText 'Decision'
+                if ($null -ne $receipt -and $reviewDecision -notin @('PASS','REWORK','BLOCKED','ESCALATE')) {
+                    throw 'REVIEW_DECISION_REQUIRED'
+                }
                 if ($criteria -and $reviewDecision -eq 'PASS') {
                     $legacyFeedback=Confirm-CriterionEvidence $project $event $reviewText $handoffEvent $handoffText $outcome $criteria $receipt
                     if ($legacyFeedback) { $legacyFeedbackReviews++ }
@@ -401,16 +411,49 @@ foreach ($event in $history) {
             $outcomeLinkedTasks++
         }
         if ($reviewDecision -in @('REWORK','BLOCKED','ESCALATE','FAIL')) { throw 'REVIEW_DECISION_CONFLICT' }
+        # Permit historical replay without manufacturing a missing review or user reply.
+        $linkedReview=$strictMode -and $reviewDecision -eq 'PASS' -and $reviewEvent.review_ref -ceq $event.review_ref -and
+            $reviewEvent.thread_id -ceq $event.thread_id
+        if (!$linkedReview) {
+            if ($null -ne $receipt) { throw 'QUALITY_REVIEW_MISMATCH: PASS needs the same explicit positive review' }
+            $unconfirmedReviews++
+        }
+        if ($strictMode) {
+            $levels=@(foreach ($entry in $handoffText,$reviewText) {
+                (Get-RoleMapField $entry 'Achieved Delivery Level') -split '\s*,\s*'
+            })
+            if (($outcome.Level -eq 'USER_ACCEPTED' -or $levels -contains 'USER_ACCEPTED') -and
+                (!$criteria -or 'USER' -notin @($criteria.Values | ForEach-Object { $_.method }))) {
+                if ($null -ne $receipt) { throw 'QUALITY_USER_EVIDENCE_REQUIRED: unsupported acceptance claim' }
+                $legacyFeedbackReviews++
+            }
+        }
         $completedTasks++; $closedTasks[$context.TaskId] = $true
         if ($strictMode) { $evidenceLinkedTasks++ }
     }
-    if ($state -eq 'WORKING') { $pool.FormalRepair=($previous -eq 'REWORK') }
+    if ($state -eq 'WORKING') {
+        $handoffEvent=$reviewEvent=$reviewDecision=$null
+        $pool.FormalRepair=($previous -eq 'REWORK')
+    }
     $previous = $state
 }
 
 # Only the writer receives this advice. It reports it after a successful append, never on dedup/preview.
 if ($null -ne $WorkAdvice -and $pool.Lines.Count -and $previous -eq 'WORKING' -and !$recovering) {
     $WorkAdvice.next=Get-NextLine $pool
+}
+if ($Progress) {
+    # Same validated replay for recovery and the user-facing brief. No raw threads or credentials.
+    $rolling=$null
+    if ($history.event -contains 'WORK_LINE') { $rolling=Get-RollingStatus $pool $previous $recovering | ConvertFrom-Json }
+    return [pscustomobject]@{
+        parked_task_ids=@($parkedTasks.Keys | Sort-Object)
+        required_level=$outcome.Level
+        handoff_ref=$handoffEvent.handoff_ref; review_ref=$reviewEvent.review_ref
+        decision=$reviewDecision; declared_passes=$completedTasks
+        missing_review_links=$unconfirmedReviews; legacy_feedback_gaps=$legacyFeedbackReviews
+        criterion_reviews=$criterionTasks; rolling=$rolling; platform_attestation=$false
+    }
 }
 if ($RollingStatus) {
     Get-RollingStatus $pool $previous $recovering
@@ -428,4 +471,4 @@ if ($formalCount -eq 0) {
 $completion = if ($previous -eq 'PASS' -and -not $parkedTasks.Count) { 'true' } else { 'false' }
 $waiting = if ($previous -eq 'DISPATCH') { '; runtime_state=WAITING_ACK' } else { '' }
 $evidenceStatus = if ($legacyFormalEvents -eq 0) { 'LOCAL_LINKS_VALID' } else { 'LEGACY_EVIDENCE_GAP' }
-Write-Output "Relay validation: PASS (structure valid; events=$count; formal_events=$formalCount; completed_tasks=0; declared_tasks=$completedTasks; evidence_linked_tasks=$evidenceLinkedTasks; outcome_linked_tasks=$outcomeLinkedTasks; criterion_reviewed_tasks=$criterionTasks; without_criterion_review=$($completedTasks-$criterionTasks); legacy_feedback_reviews=$legacyFeedbackReviews; pending_parked_tasks=$($parkedTasks.Count); evidence_status=$evidenceStatus; platform_attestation=false; final_state=$previous; structural_completion=$completion$waiting; validation_source=$validationSource)"
+Write-Output "Relay validation: PASS (structure valid; events=$count; formal_events=$formalCount; completed_tasks=0; declared_tasks=$completedTasks; evidence_linked_tasks=$evidenceLinkedTasks; outcome_linked_tasks=$outcomeLinkedTasks; criterion_reviewed_tasks=$criterionTasks; without_criterion_review=$($completedTasks-$criterionTasks); legacy_feedback_reviews=$legacyFeedbackReviews; missing_review_links=$unconfirmedReviews; pending_parked_tasks=$($parkedTasks.Count); evidence_status=$evidenceStatus; platform_attestation=false; final_state=$previous; structural_completion=$completion$waiting; validation_source=$validationSource)"

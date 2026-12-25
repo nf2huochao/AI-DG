@@ -38,7 +38,12 @@ function MainEvent($state) {
     if ($state -in 'ACK','WORKING','HANDOFF') { $e.actor='build-executor';$e.thread_id='te' }
     if ($state -eq 'DISPATCH') { $e.contract_ref="$task.md";$e.target_thread_id=$e.target_handle='te' }
     if ($state -eq 'HANDOFF') { $e.handoff_ref="$task.md";$e.target_thread_id=$e.target_handle='tp' }
-    if ($state -in 'REVIEW','PASS','REWORK') { $e.review_ref="$task.md" }
+    if ($state -eq 'REVIEW') {
+        $script:reviewRef="review-$num.md"
+        $decision=if ($task -eq 'T1' -and !$script:requestedRepair) { $script:requestedRepair=$true; 'REWORK' } else { 'PASS' }
+        Save $script:reviewRef "PROJECT_ID: local`nTASK_ID: $task`nDecision: $decision"
+    }
+    if ($state -in 'REVIEW','PASS','REWORK') { $e.review_ref=$script:reviewRef }
     Record $e
 }
 function LineEvent($op,$data=@{},$role='BUILD_EXECUTOR') {

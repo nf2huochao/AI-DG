@@ -1,9 +1,17 @@
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$ProjectPath,[Parameter(Mandatory=$true)][string]$RulesRef,[string]$PreviousReceiptRef)
+param([Parameter(Mandatory=$true,Position=0)][string]$ProjectPath,
+    [Parameter(Mandatory=$true,ParameterSetName='Rules',Position=1)][string]$RulesRef,
+    [Parameter(Mandatory=$true,ParameterSetName='Outcome')][string]$OutcomeRef,
+    [Parameter(Position=2)][string]$PreviousReceiptRef)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'project-evidence.ps1')
 . (Join-Path $PSScriptRoot 'review-evidence.ps1')
 $project=(Resolve-Path -LiteralPath $ProjectPath).Path
+if ($PSCmdlet.ParameterSetName -eq 'Outcome') {
+    . (Join-Path $PSScriptRoot 'work-outcome.ps1')
+    Get-WorkOutcome $project $OutcomeRef $PreviousReceiptRef | ConvertTo-Json -Depth 6
+    return
+}
 $hashes=@{}
 $raw=Read-QualityFile $project $null $hashes rules $RulesRef
 if ($raw -notmatch '^\s*\[') { throw 'WORK_LIST_REQUIRED' }
