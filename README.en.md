@@ -6,7 +6,7 @@
 
 AI Dev Governance (`$AIDG`) is an open-source Skill for managing long-running projects in three visible Codex chats. The **Core Architect** keeps the project on course. The **Mission Planner** assigns work, checks results and requests corrections. The **Build Executor** implements changes. An optional **External Advisor** can offer a second opinion. The author cannot sign off on their own work.
 
-![The architect surveys the valley, the advisor studies the sky, the planner maps the work and the executor assembles the mechanism](docs/images/four-roles-banner.png)
+![The architect surveys the valley, the advisor studies the sky, the planner maps the work and the executor assembles the mechanism](docs/images/readme/four-roles-banner.webp)
 
 [**v2.0.0 Public Beta**](https://github.com/nf2huochao/AI-DG/releases/tag/v2.0.0)　·　[What's new](docs/RELEASE-v2.0.0.md)　·　[Apache-2.0](LICENSE)
 
@@ -64,7 +64,7 @@ The original conversation stays the Core Architect. Only the Mission Planner and
 
 Take one request, “Add autosave to my notes app.” Each role asks a different question.
 
-<img src="docs/images/roles/core-architect.png" align="left" width="48%" alt="Core Architect">
+<img src="docs/images/readme/core-architect.webp" align="left" width="48%" alt="Core Architect">
 
 ### Core Architect · Set direction
 
@@ -75,7 +75,7 @@ You want to reopen a note without losing your last edits. The architect records 
 <br clear="all">
 <br>
 
-<img src="docs/images/roles/mission-planner.png" align="right" width="48%" alt="Mission Planner">
+<img src="docs/images/readme/mission-planner.webp" align="right" width="48%" alt="Mission Planner">
 
 ### Mission Planner · Assign and review
 
@@ -86,7 +86,7 @@ The planner defines a repeatable check, hands off the task and reviews what the 
 <br clear="all">
 <br>
 
-<img src="docs/images/roles/build-executor.png" align="left" width="48%" alt="Build Executor">
+<img src="docs/images/readme/build-executor.webp" align="left" width="48%" alt="Build Executor">
 
 ### Build Executor · Implement and test
 
@@ -97,7 +97,7 @@ The executor owns code changes, runs the tests and hands back the build. The aut
 <br clear="all">
 <br>
 
-<img src="docs/images/roles/external-advisor.png" align="right" width="48%" alt="External Advisor">
+<img src="docs/images/readme/external-advisor.webp" align="right" width="48%" alt="External Advisor">
 
 ### External Advisor · Challenge assumptions
 
