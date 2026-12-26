@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="392" viewBox="0 0 1120 392" role="img" aria-labelledby="title description">
+<title id="title">What can continue while approval is pending?</title><desc id="description">Cloud sync awaits permission. Independent, approved local tests can continue.</desc>
+<g font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="1120" height="392" rx="22" fill="#FAF5E9"/>
+<text x="43" y="48" font-size="19" fill="#147164" font-weight="700" text-anchor="start">02   /   AIDG     +     APPROVALS</text>
+<text x="42" y="101" font-size="36" fill="#103C41" font-weight="700" text-anchor="start">What can continue while approval is pending?</text>
+<rect x="42" y="163" width="308" height="164" rx="15" fill="#103C41"/>
+<text x="68" y="204" font-size="20" fill="#F3BE6B" font-weight="600" text-anchor="start">Scope</text>
+<text x="68" y="247" font-size="29" fill="#FFFFFF" font-weight="700" text-anchor="start">Autosave notes</text>
+<text x="68" y="289" font-size="21" fill="#FFFFFF" font-weight="500" text-anchor="start">Keep all data local</text>
+<path d="M350 244H394 Q406 244 406 232 V193 Q406 180 420 180 H454" stroke="#AC402D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M350 244H394 Q406 244 406 256 V302 Q406 315 420 315 H454" stroke="#147164" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="376" cy="244" r="7" fill="#163C3D"/>
+<path d="M443 171l10 9 -10 9" stroke="#AC402D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="464" y="124" width="614" height="112" rx="12" fill="#FFFFFF"/>
+<circle cx="511" cy="180" r="27" fill="#AC402D"/>
+<path d="M504 166v28 M517 166v28" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="558" y="174" font-size="24" fill="#AC402D" font-weight="700" text-anchor="start">Wait   /   Sync across devices</text>
+<text x="558" y="209" font-size="19" fill="#163C3D" font-weight="500" text-anchor="start">Ask before uploading. Keep data local until approved.</text>
+<path d="M443 306l10 9 -10 9" stroke="#147164" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="464" y="259" width="614" height="112" rx="12" fill="#FFFFFF"/>
+<circle cx="511" cy="315" r="27" fill="#147164"/>
+<path d="M502 298l21 17 -21 17z" stroke="#FFFFFF" stroke-width="4" fill="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="558" y="309" font-size="24" fill="#147164" font-weight="700" text-anchor="start">Continue   /   Local checks</text>
+<text x="558" y="344" font-size="19" fill="#163C3D" font-weight="500" text-anchor="start">Run approved offline and restart tests independently.</text>
+</g>
+</svg>

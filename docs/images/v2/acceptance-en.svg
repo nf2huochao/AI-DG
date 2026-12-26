@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="442" viewBox="0 0 1120 442" role="img" aria-labelledby="title description">
+<title id="title">Does the note survive a restart?</title><desc id="description">Type a line without saving. Reopen the app. Missing text means rework. The original line meets this criterion.</desc>
+<g font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="1120" height="442" rx="22" fill="#103C41"/>
+<text x="43" y="49" font-size="19" fill="#F3BE6B" font-weight="700" text-anchor="start">01   /   AIDG     +     ACCEPTANCE</text>
+<text x="42" y="104" font-size="40" fill="#FFFFFF" font-weight="700" text-anchor="start">Does the note survive a restart?</text>
+<ellipse cx="994" cy="71" rx="91" ry="26" transform="rotate(-23 994 71)" fill="none" stroke="#56817B" stroke-width="1.6"/>
+<ellipse cx="994" cy="71" rx="91" ry="26" transform="rotate(13 994 71)" fill="none" stroke="#56817B" stroke-width="1.6"/>
+<ellipse cx="994" cy="71" rx="91" ry="26" transform="rotate(54 994 71)" fill="none" stroke="#56817B" stroke-width="1.6"/>
+<circle cx="994" cy="71" r="12" fill="#F3BE6B"/>
+<circle cx="1050" cy="36" r="5" fill="#F3BE6B"/>
+<rect x="42" y="156" width="316" height="238" rx="14" fill="#FAF5E9"/>
+<text x="62" y="198" font-size="24" fill="#103C41" font-weight="700" text-anchor="start">Write a note</text>
+<rect x="60" y="218" width="280" height="82" rx="6" fill="#FFFFFF"/>
+<circle cx="75" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="87" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="99" cy="233" r="3" fill="#C4D1C8"/>
+<text x="73" y="273" font-size="21" fill="#163C3D" font-weight="600" text-anchor="start">Draft due Friday at 10</text>
+<path d="M64 321h17v14h-17z M68 321v6h9v-6" stroke="#4C6867" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="337" font-size="22" fill="#4C6867" font-weight="700" text-anchor="start">No manual save</text>
+<text x="62" y="372" font-size="19" fill="#163C3D" font-weight="500" text-anchor="start">Close the app and reopen it</text>
+<path d="M366 276h26m-9 -9l9 9 -9 9" stroke="#F3BE6B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="402" y="156" width="316" height="238" rx="14" fill="#FAF5E9"/>
+<text x="422" y="198" font-size="24" fill="#103C41" font-weight="700" text-anchor="start">First restart</text>
+<rect x="420" y="218" width="280" height="82" rx="6" fill="#FFFFFF"/>
+<circle cx="435" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="447" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="459" cy="233" r="3" fill="#C4D1C8"/>
+<text x="433" y="273" font-size="21" fill="#AC402D" font-weight="600" text-anchor="start">Empty note</text>
+<path d="M425 322l14 14m-14 0l14 -14" stroke="#AC402D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="453" y="337" font-size="22" fill="#AC402D" font-weight="700" text-anchor="start">Rework</text>
+<text x="422" y="372" font-size="19" fill="#163C3D" font-weight="500" text-anchor="start">“Saved” appeared. Text lost.</text>
+<path d="M726 276h26m-9 -9l9 9 -9 9" stroke="#F3BE6B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="762" y="156" width="316" height="238" rx="14" fill="#FAF5E9"/>
+<text x="782" y="198" font-size="24" fill="#103C41" font-weight="700" text-anchor="start">Retest after fix</text>
+<rect x="780" y="218" width="280" height="82" rx="6" fill="#FFFFFF"/>
+<circle cx="795" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="807" cy="233" r="3" fill="#C4D1C8"/>
+<circle cx="819" cy="233" r="3" fill="#C4D1C8"/>
+<text x="793" y="273" font-size="21" fill="#163C3D" font-weight="600" text-anchor="start">Draft due Friday at 10</text>
+<path d="M783 329l6 6 13 -14" stroke="#147164" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="813" y="337" font-size="22" fill="#147164" font-weight="700" text-anchor="start">Item met</text>
+<text x="782" y="372" font-size="19" fill="#163C3D" font-weight="500" text-anchor="start">Text intact. Check other items.</text>
+</g>
+</svg>

@@ -1,17 +1,18 @@
 # 更新说明 / Changelog
 
-## v2.0.0 · 本地候选 / Unreleased
+## v2.0.0 · 2026-12-26（公开测试 / Public Beta）
 
-- 直接描述希望拿到的结果。成稿核对会区分 AI 还能解决的差异、需要独立判断的内容和真正要你决定的事项。团队进度可按挂起任务列出问题、建议及影响，记录冲突先核实。
-- Start with the outcome. Draft summaries separate corrections, evidence gaps and independent review from decisions for the user. Team briefs match open questions, recommendations and impact to parked work. Conflicting records require reconciliation.
+[发行说明 / Release notes](docs/RELEASE-v2.0.0.md) · [下载运行包 / Download](https://github.com/nf2huochao/AI-DG/releases/download/v2.0.0/ai-dev-governance-v2.0.0.zip) · [与 v1.2.0 比较 / Compare](https://github.com/nf2huochao/AI-DG/compare/v1.2.0...v2.0.0)
 
-- 可直接对照最终成稿逐项核对，不必新建团队。区分自动检查、专业复核、用户判断和外发许可。复查时定位有变化的输入和交付物。
-- 进度摘要显示最近交付、评审意见、下一责任人、待批任务及历史证据缺口。新增通过记录必须关联原评审，用户验收必须逐项核实反馈。
-- Check one actual deliverable without starting a team. Compare revisions, separate mechanical checks from expert and user judgement, and see who acts next. New passes must match explicit reviews. User acceptance requires linked feedback.
+- 对照实际成稿逐项核对。先处理证据缺口和差异，再区分独立审查与用户决定。复查时定位变化的成稿和来源。
+- 只读进度列出最近交接、待审事项、待批问题、建议与影响。新通过记录须关联原评审，用户采纳须有对应版本的逐项反馈。
+- 同一工作区可用脱敏摘要跨工具接续，重新核对经验与待批事项。材料变化或经验撤回后旧单停用。原权限不转移。保留 Codex 的 `$AIDG`，增加独立工具可选的小写便携安装。
+- 兼容两套 PowerShell 的等价 JSON 转义与测算结果末尾的单个换行。中英文首页新增验收和待批流程图。
 
-- 同一工作区可用脱敏摘要交接。接收端复查任务、有效经验和待批事项，旧单失效时回原项目恢复。原平台权限不转移。
-- 兼容 Windows PowerShell 和 PowerShell 7 对同一内容的 JSON 转义差异，以及单行测算文件结尾的一个换行。 / Accept equivalent JSON escapes and one final line ending on a single numeric result.
-- Recheck a local handoff against current project evidence and withdrawn lessons. No transfer of authority. Optional lowercase `aidg` installation for separate hosts preserves the default Codex `$AIDG` entry.
+- Check one actual deliverable, resolve evidence gaps and mismatches, then distinguish independent review from user decisions. Locate changed inputs and outputs on recheck.
+- Read-only summaries show the latest handoff, open reviews, pending decisions, recommendations and impact. New passes require matching reviews. Acceptance requires feedback for the delivered version and criteria.
+- Recheck local handoffs, lessons and pending approvals in the same workspace. Changed evidence or withdrawn lessons invalidate stale packets. No permissions transfer. Keep `$AIDG` in Codex and optionally install a separate lowercase copy.
+- Support equivalent JSON escapes across PowerShell editions and one trailing newline on a numeric result. Both illustrated guides explain acceptance and pending approvals.
 
 ## v1.2.0 · 2026-12-25（公开测试）
 
