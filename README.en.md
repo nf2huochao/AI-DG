@@ -6,7 +6,7 @@
 
 AI Dev Governance (`$AIDG`) is an open-source Skill for managing long-running projects in three visible Codex chats. The **Core Architect** keeps the project on course. The **Mission Planner** assigns work, checks results and requests corrections. The **Build Executor** implements changes. An optional **External Advisor** can offer a second opinion. The author cannot sign off on their own work.
 
-![The architect surveys the landscape, the planner maps the work, the executor builds a bridge and the advisor observes from a distance](docs/images/v1/atelier.webp)
+![The architect surveys the valley, the advisor studies the sky, the planner maps the work and the executor assembles the mechanism](docs/images/four-roles-banner.png)
 
 [**v2.0.0 Public Beta**](https://github.com/nf2huochao/AI-DG/releases/tag/v2.0.0)　·　[What's new](docs/RELEASE-v2.0.0.md)　·　[Apache-2.0](LICENSE)
 
@@ -60,34 +60,59 @@ If you already have a copy, check which one is loaded. Agree on a backup before 
 
 The original conversation stays the Core Architect. Only the Mission Planner and Build Executor need new chats. The team verifies actual receipt, replies and wakeups before planning. Check the goal, boundaries and acceptance criteria, then say “I approve this summary. Start within the agreed scope.” A prompt-only request ends when the prompt is delivered.
 
-## What counts as evidence?
+## Three working chats. Who decides if the result is right?
 
-A “Saved” indicator is easy to see. What matters is whether **you can pick up where you left off**. The planner defines the check first and asks the executor for the steps and results on the actual build.
+Take one request, “Add autosave to my notes app.” Each role asks a different question.
 
-![Example: enter a note without saving. An empty note after restart needs rework. Retest the fix and check the exact text.](docs/images/v2/acceptance-en.svg)
+<img src="docs/images/roles/core-architect.png" align="left" width="48%" alt="Core Architect">
 
-In this example, the note is blank on the first restart. Keep the failure record, return it for correction and repeat the same test. **That result covers a normal exit.** Recovery after a power failure needs a separate check. If all the reviewer saw was code, runtime behavior remains unverified.
+### Core Architect · Set direction
 
-## Three working conversations and an optional reviewer
+You want to reopen a note without losing your last edits. The architect records the outcome alongside its limits.
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/images/roles/core-architect.png" width="100%" alt="The Core Architect surveys the landscape"><br><strong>Core Architect · Direction</strong><br>Tracks your goals and limits. When someone proposes cloud sync, the architect checks your instructions before the scope changes.</td>
-<td width="50%" valign="top"><img src="docs/images/roles/mission-planner.png" width="100%" alt="The Mission Planner maps out work"><br><strong>Mission Planner · Assignment and review</strong><br>Turns “don't lose text” into a repeatable check. Reviews the delivered version and requests missing evidence or a fix.</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/images/roles/build-executor.png" width="100%" alt="The Build Executor at work"><br><strong>Build Executor · Implementation</strong><br>Writes code, runs tests, commits and hands work back. This role owns the official changes and cannot approve its own work.</td>
-<td valign="top"><img src="docs/images/roles/external-advisor.png" width="100%" alt="The External Advisor observes the sky"><br><strong>External Advisor · Independent challenge</strong><br>Looks for shared blind spots when a decision is disputed. Other tools may perform authorized read-only checks. MCP is optional.</td>
-</tr>
-</table>
+**Local storage only. Use test notes. No uploads without approval.**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/mission-planner.png" align="right" width="48%" alt="Mission Planner">
+
+### Mission Planner · Assign and review
+
+The planner defines a repeatable check, hands off the task and reviews what the executor actually delivers.
+
+**Type “Draft due Friday at 10”. Close without saving. Does the exact note reappear?**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/build-executor.png" align="left" width="48%" alt="Build Executor">
+
+### Build Executor · Implement and test
+
+The executor owns code changes, runs the tests and hands back the build. The author cannot sign off on it.
+
+**If “Saved” appears but the note opens blank, keep the failed test, fix the bug and repeat the same steps.**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/external-advisor.png" align="right" width="48%" alt="External Advisor">
+
+### External Advisor · Challenge assumptions
+
+For a disputed or consequential claim, bring in an independent reviewer. Other tools can inspect authorized material read-only. MCP is optional.
+
+**A clean exit worked. What about a power failure? Without a separate test, recovery remains unverified.**
+
+<br clear="all">
+<br>
 
 Open any role's chat to see progress or correct a misunderstanding. During a normal handoff, the sender yields control until an actual message or scheduled event arrives. **You do not need to copy every message. The team does not poll other chats.**
 
 ## What can continue while you're away?
 
-![Cloud sync needs separate approval. Already authorized offline and restart tests can continue.](docs/images/v2/approval-en.svg)
-
-Pending decisions go into a list for you. Other work toward the same goal may continue if it is authorized, independent and has no conflicting writes. When you return, ask:
+Suppose you approved only local storage. **Cloud sync waits. Local testing continues.** The team lists “May we upload notes?” as a pending decision and runs the approved offline and restart checks. Work can continue only within scope, without depending on that decision or overwriting other work. When you return, ask:
 
 > $AIDG Where are we? Show me just the decisions you need from me, your recommendation and the impact. Don't change anything yet.
 

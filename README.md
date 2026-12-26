@@ -6,7 +6,7 @@
 
 AI开发治理局（`$AIDG`）是一款开源 Skill。它让你在 Codex 里用三个看得见的独立对话管理长期项目。**天枢核**守住目标，**司策令**拆任务、验收和退修，**执造者**动手实现。需要第二意见时，还可以请**外参师**独立复核。写代码的 AI 不能给自己签字通过。
 
-![天枢核看全局，司策令排任务，执造者造桥，外参师从远处观察](docs/images/v1/atelier.webp)
+![天枢核远眺，外参师观星，司策令推演，执造者在案前制作机关](docs/images/four-roles-banner.png)
 
 [**v2.0.0 公开测试版**](https://github.com/nf2huochao/AI-DG/releases/tag/v2.0.0)　·　[这次更新了什么](docs/RELEASE-v2.0.0.md)　·　[Apache-2.0](LICENSE)
 
@@ -60,34 +60,59 @@ powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\ins
 
 原对话保留为天枢核，只另建司策令与执造者。三个对话须先验证真实收发和回唤。核对摘要里的目标、范围和验收方法后，你可以说“批准这版摘要，在约定范围内开工”。只生成提示词时到交稿就停。
 
-## 一次真正的验收，应该看什么？
+## 三个对话接力，谁来判断做得对不对？
 
-以笔记工具为例。界面弹出“已保存”，用户真正需要的却是**下次打开还能接着写**。司策令先定好检查方法，再让执造者交出这一版的操作记录和结果。
+同样一句“给笔记加上自动保存”，四个角色关注的是四件不同的事。
 
-![示例：不点保存写下周五十点交稿，第一次重开内容丢失要退修。修复后重开，原文保留才满足这一项](docs/images/v2/acceptance-zh.svg)
+<img src="docs/images/roles/core-architect.png" align="left" width="48%" alt="天枢核">
 
-示例中，第一次重开是空白，司策令应保留失败记录并退回修复。修复后用原条件再测。**这一项通过，只说明这次正常退出后能恢复原文。** 如果还要求断电恢复，就要另拿证据。若只能读到代码，结果应写“尚未实测”。
+### 天枢核 · 定方向
 
-## 三个对话共同开发，第四个角色按需加入
+天枢核记住你最关心的事。关掉应用再打开，刚写的字还得在。
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/images/roles/core-architect.png" width="100%" alt="天枢核俯瞰全局"><br><strong>天枢核 · 管方向</strong><br>记住你批准的目标和边界。有人提议把笔记传到云端，它会先核对你允许了什么。</td>
-<td width="50%" valign="top"><img src="docs/images/roles/mission-planner.png" width="100%" alt="司策令在图上安排工作"><br><strong>司策令 · 派任务，验结果</strong><br>把“不能丢字”变成可重复的检查。看实际交付版本，证据不够就要求补齐，结果不对就退修。</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/images/roles/build-executor.png" width="100%" alt="执造者在工坊制作精密装置"><br><strong>执造者 · 动手做</strong><br>负责改代码、跑测试、提交和交接。只有这条执行线负责正式写入，执行者不能自己验收。</td>
-<td valign="top"><img src="docs/images/roles/external-advisor.png" width="100%" alt="外参师独立观测星空"><br><strong>外参师 · 独立找漏洞</strong><br>遇到重大分歧，检查大家是否漏掉同一个前提。经授权可用其他工具只读复核，MCP 可选。</td>
-</tr>
-</table>
+**只做本地保存，用测试笔记验证。没有批准就不能上传数据。**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/mission-planner.png" align="right" width="48%" alt="司策令">
+
+### 司策令 · 拆任务，验结果
+
+司策令先写好验收办法，再把任务交给执造者。交付回来后，由它查验实际结果。
+
+**输入“周五 10 点交稿”，不点保存就退出。重开后这行字还在吗？**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/build-executor.png" align="left" width="48%" alt="执造者">
+
+### 执造者 · 写代码，交证据
+
+执造者负责改代码、测试和交接。只有执造者能改正式业务代码，验收由司策令负责。
+
+**如果界面提示“已保存”，重开却是空白，就交回失败记录，修复后按原步骤再测。**
+
+<br clear="all">
+<br>
+
+<img src="docs/images/roles/external-advisor.png" align="right" width="48%" alt="外参师">
+
+### 外参师 · 独立复核
+
+遇到分歧或影响重大的结论，可以请外参师独立复核。经授权可用其他工具只读检查，MCP 可选。
+
+**正常退出测过了，断电呢？没测过，就标明“尚未验证”。**
+
+<br clear="all">
+<br>
 
 你随时可以进入对应对话看进度、指出误解。正常接力由角色发送消息，发完让出执行权，等真实回复再继续。**不用你逐条复制，也不靠反复查询对方来维持进度。**
 
 ## 你离开电脑后，哪些事能继续？
 
-![云同步等待单独批准，已获准的本地断网保存和重开测试可以继续](docs/images/v2/approval-zh.svg)
-
-需要批准的事项进入《等你回来批》。团队可以继续同一目标下已授权、无依赖、不会互相覆盖的工作。回来后直接问：
+比如，你只批准了本地保存。**云同步先挂起，本地测试照常做。** 团队把“是否允许上传笔记”记入《等你回来批》，先完成已获准的断网保存和重开测试。只有原范围内、互不依赖且没有写入冲突的工作可以继续。你回来后可以直接问：
 
 > $AIDG 现在做到了哪一步？只列出要我决定的事、你的建议和影响。先别改东西。
 
