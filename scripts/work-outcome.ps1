@@ -1,5 +1,5 @@
 # A single actual deliverable. This projection does not create a project, accept work or issue permissions.
-function Get-WorkOutcome($Project,$ContractRef,$PreviousRef) {
+function Get-WorkOutcome($Project,$ContractRef,$PreviousRef,[switch]$Brief) {
     $hashes=@{}
     $raw=Read-QualityFile $Project $null $hashes contract $ContractRef
     $contract=$raw | ConvertFrom-Json
@@ -69,6 +69,32 @@ function Get-WorkOutcome($Project,$ContractRef,$PreviousRef) {
     $stage='LOCAL_MATCH'
     foreach ($candidate in 'NEEDS_EVIDENCE','CHECK_INPUT','REWORK','RECHECK','NEEDS_REVIEW','NEEDS_USER') {
         if ($candidate -in $items.status -or ($candidate -eq 'RECHECK' -and $changed.Count)) { $stage=$candidate; break }
+    }
+    if ($Brief) {
+        # Local advice only. The caller must still check the requested scope before taking action.
+        $actions=@{
+            NEEDS_EVIDENCE='LOCATE_EVIDENCE'; CHECK_INPUT='VERIFY_INPUTS'
+            REWORK='CORRECT_DELIVERY'; RECHECK='RECHECK_CHANGES'
+            NEEDS_REVIEW='REQUEST_INDEPENDENT_REVIEW'; NEEDS_USER='ASK_USER'
+            LOCAL_MATCH='REPORT_LOCAL_RESULT'
+        }
+        $questions=@(); $later=@()
+        foreach ($rule in $contract.criteria) {
+            if ($rule.method -ne 'USER') { continue }
+            if ($stage -eq 'NEEDS_USER') {
+                $questions+=[ordered]@{id=$rule.id;question=$rule.expected}
+            } else { $later+=$rule.id }
+        }
+        return [ordered]@{
+            scope='LOCAL_CHECKS_ONLY';goal=$contract.goal;stop_condition=$contract.stop_condition
+            delivery_ref=$contract.delivery_ref;stage=$stage;next_action=$actions[$stage]
+            matched=@($items | Where-Object status -eq 'MATCH' | ForEach-Object id)
+            inputs=@($items | Where-Object status -in @('CHECK_INPUT','NEEDS_EVIDENCE') | ForEach-Object id)
+            corrections=@($items | Where-Object status -eq 'REWORK' | ForEach-Object id)
+            review=@($items | Where-Object status -eq 'NEEDS_REVIEW' | ForEach-Object id)
+            changed=$changed;user_decisions=$questions;deferred_decisions=$later
+            independent_review=$false;user_accepted=$false;authority_granted=$false;may_publish=$false
+        }
     }
     [ordered]@{
         schema='aidg-outcome/1';stage=$stage;workspace=$scope;items=$items;changed=$changed;sha256=$hashes

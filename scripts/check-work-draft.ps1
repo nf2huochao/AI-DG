@@ -2,14 +2,15 @@
 param([Parameter(Mandatory=$true,Position=0)][string]$ProjectPath,
     [Parameter(Mandatory=$true,ParameterSetName='Rules',Position=1)][string]$RulesRef,
     [Parameter(Mandatory=$true,ParameterSetName='Outcome')][string]$OutcomeRef,
-    [Parameter(Position=2)][string]$PreviousReceiptRef)
+    [Parameter(Position=2)][string]$PreviousReceiptRef,
+    [Parameter(ParameterSetName='Outcome')][switch]$Brief)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'project-evidence.ps1')
 . (Join-Path $PSScriptRoot 'review-evidence.ps1')
 $project=(Resolve-Path -LiteralPath $ProjectPath).Path
 if ($PSCmdlet.ParameterSetName -eq 'Outcome') {
     . (Join-Path $PSScriptRoot 'work-outcome.ps1')
-    Get-WorkOutcome $project $OutcomeRef $PreviousReceiptRef | ConvertTo-Json -Depth 6
+    Get-WorkOutcome $project $OutcomeRef $PreviousReceiptRef -Brief:$Brief | ConvertTo-Json -Depth 6
     return
 }
 $hashes=@{}

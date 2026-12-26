@@ -2,15 +2,15 @@
 
 # AI Dev Governance · AI开发治理局
 
-**AI says the job is done. Which of your requirements did it actually meet?**
+**You set the goal, make key decisions and judge the result. AI does the work and shows you how it checked the deliverable.**
 
-AI Dev Governance is an open-source Skill. Give it your instructions and the actual deliverable. It checks each requirement, shows the evidence, flags mismatches and tells you what still needs a decision. **Start in one chat for a quick check. Use separate chats for implementation and review on longer projects.**
+AI Dev Governance (AIDG) is an open-source Skill. Tell it what you need and where to stop. It works out what success looks like, organizes the work, checks the result and fixes errors within your instructions. **One chat is enough for a small job. Longer projects can use separate chats for execution and review.**
 
-For example, attach the specification and the final listing, then ask:
+> $AIDG Use this spec sheet to write a one-page product brief for procurement. Check the model and dimensions. Flag unsupported claims. Draft only. Do not publish.
 
-> $AIDG Check this listing against the specification. Verify the model and features. I will decide on tone. Give feedback only. Do not publish.
+If the sheet says AD-20 and the draft says AD-200, the assistant should correct the draft and check it again. If no water resistance report is available, it can finish the supported sections and list that claim separately for verification. You get the draft, the evidence and the gaps. Approving the wording does not authorize publication.
 
-If the spec says AD-20 and the listing says AD-200, the model needs correction. Other claims still need review. Liking the wording does not authorize publication. In the same workspace, a later check can tell you which inputs or outputs changed.
+When a decision matters, expect a concrete question. **“Which sales channel is this for? The warranty periods differ. I suggest leaving the duration out until you decide. I can keep checking the model and dimensions.”** You can also ask for progress or resume in a new chat in the same workspace.
 
 **For software projects** in Codex environments with real chat communication, the Core Architect keeps track of the goal, the Build Executor implements it, and the Mission Planner reviews the result against the original requirements. An External Advisor can investigate major disagreements. You can check progress and correct course at any time.
 
@@ -68,6 +68,14 @@ The installer copies only the runtime manifest into `.agents/skills/AIDG` under 
 
 ### 2. Choose how to start
 
+**Need a deliverable?** Attach the source material and describe the intended use and limits.
+
+> $AIDG Prepare a comparison table for procurement. Check each model and dimension. Keep both values where sources disagree. Show me first. Do not send anything to customers.
+
+**Returning to a project?** Open the original workspace.
+
+> $AIDG Continue the approved work that can proceed without a decision. Tell me what needs my input, what you recommend and what each delay affects.
+
 **Still exploring? Get a standalone prompt.** Send this in a new chat.
 
 ```text
@@ -76,13 +84,15 @@ $AIDG I want a simple app for jotting down notes. Help me write a prompt I can t
 
 PP reads the material you already have and asks one important question at a time. You can say “skip,” “you decide,” “change only how saving works” or “generate now.” Once the brief is clear, PP checks its understanding and gives you a self-contained prompt. “Generate now” skips confirmation. Delivery ends there, without creating a team or running the task.
 
-**Ready to build? Start a team.** Open your own project folder in Codex and send this request.
+**Need separate roles for ongoing development? Ask for a team.** Open your own project folder in Codex and send this request.
 
 ```text
 $AIDG Set up a team with the default role names. Build a local notes app. After I type, click Save, close the app and reopen it, the text should still be there. Use test notes only. Do not upload anything. Verify communication first, then show me the Project Startup Summary.
 ```
 
-### 3. Confirm the boundaries and decide when to start
+### 3. Confirm team startup only if you asked for a team
+
+For a single job, expect the agreed deliverable. A progress request reads existing records without waking the team. If independent review is required and no reviewer is available, that requirement remains open.
 
 The original chat remains the sole Core Architect. Once you agree on the workspace, names and scope of authority, only two new chats are needed. The team verifies actual delivery, replies and wakeups on both links before drafting the Project Startup Summary. It reuses known answers. You may also plan in another chat and bring the approved summary back once.
 
@@ -157,7 +167,7 @@ The project’s `.ai-governance/` folder holds the startup brief, current goal a
 
 ## Limitations and common questions
 
-**What if I only have one chat?** You can still use PP. Missing team capabilities produce a `CAPABILITY GAP`. A subagent, a log entry or a successful send cannot prove that a peer conversation received and acted on a message. Installation cannot add missing platform tools.
+**What if I only have one chat?** You can clarify a goal, complete a single job or check a draft. Any required independent review stays open. Missing team capabilities produce a `CAPABILITY GAP`. A subagent, a log entry or a successful send cannot prove that a peer conversation received and acted on a message. Installation cannot add missing platform tools.
 
 **Which actions need approval?** Production changes, writes to real business data, use of real credentials, payments, irreversible actions, public releases and changes to frozen architecture require explicit approval. Written rules cannot enforce technical isolation on their own.
 

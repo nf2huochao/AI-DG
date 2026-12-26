@@ -2,6 +2,9 @@
 
 ## v2.0.0 · 本地候选 / Unreleased
 
+- 直接描述希望拿到的结果。成稿核对会区分 AI 还能解决的差异、需要独立判断的内容和真正要你决定的事项。团队进度可按挂起任务列出问题、建议及影响，记录冲突先核实。
+- Start with the outcome. Draft summaries separate corrections, evidence gaps and independent review from decisions for the user. Team briefs match open questions, recommendations and impact to parked work. Conflicting records require reconciliation.
+
 - 可直接对照最终成稿逐项核对，不必新建团队。区分自动检查、专业复核、用户判断和外发许可。复查时定位有变化的输入和交付物。
 - 进度摘要显示最近交付、评审意见、下一责任人、待批任务及历史证据缺口。新增通过记录必须关联原评审，用户验收必须逐项核实反馈。
 - Check one actual deliverable without starting a team. Compare revisions, separate mechanical checks from expert and user judgement, and see who acts next. New passes must match explicit reviews. User acceptance requires linked feedback.

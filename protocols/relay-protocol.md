@@ -86,6 +86,8 @@ REVIEW → ESCALATE
 
 ## 只查进度时
 
+天枢核或司策令按有效接力记录核对同项目待批表。`user_decisions` 列出仍挂起或正在升级的事项、建议和影响。把最影响结果的问题讲清楚，说明哪些工作能继续。`reconcile_approvals` 表示找不到唯一有效的待批行，先查原始决定，不猜测也不重复索要批准。无条目不能推断已解决。只在实际获准后按原规程恢复。
+
 运行 `scripts/get-onboarding-status.ps1 -ProjectPath <项目> -Role <当前角色> -Brief` 获取本地摘要。先看 stage，有冲突先核对原件。status 是实际记录到的步骤，recorded_decision 是评审意见，二者不可互换。待审、在途预留和挂起任务分别处理。已记录的 PASS 不代表用户采纳，详情见[验收协议](review-protocol.md)。只读进度不触发派发、补建或催促。
 
 ## 5. TASK Contract

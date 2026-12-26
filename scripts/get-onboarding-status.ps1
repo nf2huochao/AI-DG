@@ -239,7 +239,7 @@ if ($result.Contains('rolling_work')) {
     }
 }
 if ($Brief) {
-    Get-WorkBrief $result $progress | ConvertTo-Json -Depth 5
+    Get-WorkBrief $result $progress $project $registry.ProjectId | ConvertTo-Json -Depth 5
     return
 }
 if ($AsJson) { $result | ConvertTo-Json -Depth 10 } else {

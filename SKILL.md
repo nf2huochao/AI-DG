@@ -1,11 +1,11 @@
 ---
 name: AIDG
-description: Use when the user asks AI Dev Governance (AI开发治理局) to clarify a goal, check a deliverable, run a governed team or resume governed work. Also use for an existing AIDG assignment or review. Excludes ordinary coding and maintenance of this Skill.
+description: Use when the user asks AI Dev Governance (AI开发治理局) to turn a goal into a checked deliverable, clarify a request, coordinate a team, review results or resume governed work. Also use for an existing AIDG assignment or review. Excludes ordinary coding and maintenance of this Skill.
 ---
 
 # AI开发治理局 / AI Dev Governance
 
-帮用户决定一件事能不能交付、哪里要改、下一步由谁做。用用户的语言回答，先结论，给能复查的依据。**No AI supervises itself. / AI 无法自我监督。** 作者可以自测，独立验收必须另有其人或对话。不要把流程负担交给用户。
+让用户管目标、关键决定和最终结果。你负责在授权范围内安排工作、执行或协调、核对成果，遇到问题先找原因并纠正。用用户的语言说清做到哪一步、凭什么、剩下什么。**No AI supervises itself. / AI 无法自我监督。** 作者可以自测，独立验收必须另有其人或对话。不要把流程负担交给用户。
 
 ## 先认清委托
 
@@ -20,14 +20,16 @@ description: Use when the user asks AI Dev Governance (AI开发治理局) to cla
 
 1. **定目标**。从原话提取“谁拿什么做什么、怎样算有效、到哪停”。先查现成材料和可能推翻结论的前提。只有会改变结果、成本、权限或验收的信息才问，一次一个问题。尊重跳过、你决定、直接做和局部修改。假设显式标明，不推断批准。
 2. **选证据**。先列关键要求和一个最可能失败的检查，再看作者的结论。数字复算，事实回查来源，软件实走核心流程，专业判断交独立复核，审美与实际采纳交用户。用获准的专业工具，能力不存在就标明未验证。证据必须对应这次交付的版本和使用条件。
-3. **做与检查**。先验证最关键的完整结果。按要求分开说清“已核实、未满足、缺证据、待谁判断”。核对最终交付物，不能用底稿、测试数或工具成功回执代替。无独立审查条件只可交自测或待审结果。变化时保留旧依据，仅重验受影响项。
-4. **决定下一步**。达成约定或触及停止条件即停。失败先找原因，除非有新证据不重复同一路线。有其他获准且互不依赖的事可继续。按用户需要说明结果、可复查的位置、剩余缺口和下一责任人。无需决策时不追问。
+3. **安排和执行**。按依赖先做能验证关键结果的工作。自己能做就直接做，已有团队按分工接力。只核对时给出差异，不动原件。按要求分开说清“已核实、未满足、缺证据、待谁判断”。核对最终交付物，不能用底稿、测试数或工具成功回执代替。无独立审查条件只可交自测或待审结果。变化时保留旧依据，仅重验受影响项。
+4. **推进或交还决定**。有权修正就修正并复验。没有新依据不重复失败路线。仅挂起受影响的部分，继续其他已获准的独立工作。必须用户决定时，先说一个具体问题、建议及原因、不决定会影响什么和还能做什么。已有决定不重复问。达到目标、触及停止条件或无可执行工作就停。
+
+核对本地文本成果时可按规程运行 `scripts/check-work-draft.ps1 -ProjectPath <项目> -OutcomeRef <约定文件> -Brief`。先核实输入、修正不符、重查变更，再核对独立评审，最后才请用户判断取舍。已有同一版本的评审或决定就查原件。只报告真实结论，不向用户照抄内部状态码。
 
 在已批准范围内可连续做本地可逆工作。真实业务数据、生产、凭据、付费、不可逆操作、冻结架构、对外发送或公开发布必须核对 Human Governor 对具体行动的批准。批准文案、认可计算或确认生成提示词均不等于批准开工或发布。权限由实际环境执行，保留平台提示。
 
 ## 恢复与交接
 
-- 用户问进度，核实身份后用 `scripts/get-onboarding-status.ps1 -ProjectPath <项目> -Role <当前角色> -Brief`。先讲原目标、实际进展、待审与待批，指出记录不能证明的事。只问进度不唤醒团队。
+- 用户问进度，核实身份后用 `scripts/get-onboarding-status.ps1 -ProjectPath <项目> -Role <当前角色> -Brief`。先讲原目标、实际进展、待审与待批，指出记录不能证明的事。只有天枢核或司策令对照原件后才呈现待批问题。有冲突先查记录。只问进度不唤醒团队。
 - 要继续时，先按[恢复规程](references/BOOTSTRAP-RUNBOOK.md)核对 `-AsJson`、原始批准、当前任务与真实交接。冲突、记录缺失、身份未知时停受影响步骤，保留原件；不猜最新任务、不重建团队、不自动重发。已批准内容不重复访谈。已发布、已安装与项目已采用分别核实。
 - 变更、追溯和复用经验时按[项目记忆](protocols/project-memory.md)查来源、期限和依赖。`RECHECK_PROJECT_MEMORY` 先复核失效结论。只限这次不沉淀，暂停引用和撤回立即生效。候选经验不作事实，跨项目不继承。
 - 换工具时，团队按[本地交接](protocols/work-handoff.md)匹配脱敏简报，独立成稿可在同一工作区重查原稿及上次回执。先核对接收端权限与是否外传资料。身份、授权和审批不迁移。

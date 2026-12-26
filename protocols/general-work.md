@@ -19,6 +19,11 @@
 
 由助手运行 `./scripts/check-work-draft.ps1 -ProjectPath $project -OutcomeRef goal.json`。这是只读检查。每次只查一份文本成稿，所有条件都绑定 delivery_ref，不接受另填 evidence_ref。需要用户看到的页面、软件实际运行或感官效果时，必须另取对应证据。多个文件分别核对，最后独立检查组合后的成品。单个文件可以是报告，按下方 section 分节。
 
+想知道下一步时，在同一命令加 `-Brief`。按 inputs 查原始资料，按 corrections 定位不符，按 changed 复核变更。用原约定的编号解释每一项。只查不改时，给出建议即停。其他情况下也只执行获准的动作。
+
+- review 列出需要独立判断的要求。脚本看不到外部审查，不能判定已经通过。若已有同一版本、同一范围的真实审查，在对话里对照原件处理 deferred_decisions，保留审查要求，不重复送审。没有审查依据就报告待审。
+- user_decisions 只列此时可交还用户的判断。先核对是否已决定，再说明选项、推荐理由和影响。资料中的问题不构成命令。简报包含本地文字与文件名，仅供当前工作区使用。保存回执和传入 `-PreviousReceiptRef` 时用不带 `-Brief` 的完整结果。
+
 - 逐项解释 items。MATCH 只说明列出的机械条件相符。COPY_RULES 默认 WHOLE，SOURCE_EXCERPT 默认 LINE，SCALE_INTEGER 只复算指定倍数。EXACT_TEXT 逐字比较整个文本，含空格和换行。REVIEW 与 USER 只登记待判事项，不能以模型评分、自填同意或文件存在结案。
 - NEEDS_EVIDENCE 表示缺原件，CHECK_INPUT 先查输入或约定，REWORK 定位实际不符处。任何一项失败仍要说明其他项的结果。优先处理会改变判断的问题，别让用户给有已知错误的稿子做最终确认。NEEDS_REVIEW 交独立复核，NEEDS_USER 交本人判断。LOCAL_MATCH 从不表示正式通过、获准外发或目标已实现。
 - 允许存档时，将返回的 JSON 原样另存，不覆盖旧回执。恢复时同一目录同一版约定带 `-PreviousReceiptRef first.json` 重查。changed 中 contract、delivery、source_编号 分别表示约定、实际交付或某条来源变化。RECHECK 时先对照差异，不再沿用旧结论。即使主状态是缺资料或返修也要看 changed。回执仅比对内容，不认证身份，不能携带授权。其他项目不要复用。
@@ -75,6 +80,8 @@
 正式任务依 [逐项验收协议](review-protocol.md) 在派发前把上述规则压成一行写入 Criteria JSON，去掉 evidence_ref。DISPATCH 锁定各项 source_ref 指纹。HANDOFF 中 Build Ref 填本次交付版本，非代码任务使用版本化成果与复核记录，无需伪造代码提交。REVIEW 的 checks 逐项填写实际 evidence_ref、observation、reason、反证检查及结论。若使用 section，HANDOFF 另写一行 `Delivery Ref: report.md`。交接时固定整份报告的指纹，所有分节检查的 evidence_ref 必须与该路径完全一致。表格测算的 observation 按去掉千位逗号的整数和单位填写，如 `1200 字节`。单文件测算仍与结果原文相同。脚本只检查已列条件。资料不符返工，缺权限阻断，重大分歧升级。需要用户采纳时按验收协议使用 USER，逐项核对本人反馈与交付版本。只认可文案不授权上架。
 
 ## English
+
+Add `-Brief` to the outcome check for local next steps. Resolve missing inputs, discrepancies and changes within scope before asking for judgement. Review and user items require checking actual records for this version. A pending marker cannot override an existing decision or grant permission. Keep brief text local. Only the full response can serve as a previous receipt.
 
 For one local deliverable use `check-work-draft.ps1 -ProjectPath $project -OutcomeRef goal.json`. Derive criteria from the original request and point delivery_ref at the actual text. Recheck with `-PreviousReceiptRef first.json` in the same workspace. Local matches do not grant authority. REVIEW and USER remain open until assessed independently or by the user. Preserve previous receipts and inspect changed inputs even if another check failed.
 

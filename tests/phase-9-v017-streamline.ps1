@@ -65,6 +65,12 @@ try {
 
     W (Join-Path $g 't1.md') "PROJECT_ID: streamline-demo`nTASK_ID: T1`nSynthetic artifact.`n"
     W (Join-Path $g 't2.md') "PROJECT_ID: streamline-demo`nTASK_ID: T2`nSynthetic artifact.`n"
+    $null=& "$root/scripts/init-governance.ps1" -ProjectPath $project -ApprovedSummaryPath $summary
+    W $mapPath $map.Replace('BOOTSTRAP_STATE: `ACTIVE`','BOOTSTRAP_STATE: `COMPLETE`')
+    W (Join-Path $g 'CURRENT_MISSION.md') "- Mission ID: M1`n- Goal: approved draft`n- Stop Condition: before publishing"
+    function Get-TestBrief($role='CORE_ARCHITECT') {
+        & "$root/scripts/get-onboarding-status.ps1" -ProjectPath $project -Role $role -Brief -DiscoveryRoots @($run) | ConvertFrom-Json
+    }
     $baseFormal = @(
         @{ event_id='e1'; schema_version=2; event='DISPATCH'; status='DISPATCH'; project_id='streamline-demo'; mission_id='M1'; task_id='T1'; execution_id='E1'; actor='mission-planner'; thread_id='tp'; target_thread_id='te'; target_handle='te'; evidence_ref='.ai-governance/t1.md'; contract_ref='.ai-governance/t1.md' },
         @{ event_id='e2'; schema_version=2; event='ACK'; status='ACK'; project_id='streamline-demo'; mission_id='M1'; task_id='T1'; execution_id='E1'; actor='build-executor'; thread_id='te'; evidence_ref='.ai-governance/t1.md' },
@@ -103,7 +109,7 @@ try {
         Assert ($r.Code -ne 0 -and $r.Text -match 'missing or empty resolution_ref') $r.Text
     }
     Case 'parked task persists through a complete independent relay and actual append writer' {
-        $history = @($baseFormal)+@($pivot)
+        $history = @($boot.TrimEnd())+@($baseFormal)+@($pivot)
         foreach ($state in @('ACK','WORKING','HANDOFF','REVIEW','PASS')) {
             $ev = $pivot | ConvertFrom-Json | Select-Object -ExcludeProperty parked_ref,parked_task_id
             $ev.event_id='t2-'+$state; $ev.event=$state; $ev.status=$state
@@ -115,6 +121,18 @@ try {
         W $eventsPath (($history -join "`n")+"`n")
         $r=Run 'check-relay.ps1' @('-ProjectPath',$project)
         Assert ($r.Code -eq 0 -and $r.Text -match 'pending_parked_tasks=1' -and $r.Text -match 'structural_completion=false') $r.Text
+        $brief=Get-TestBrief
+        Assert ($brief.status -eq 'PASS' -and $brief.parked_tasks[0] -eq 'T1' -and $brief.goal -eq 'approved draft') ($brief | ConvertTo-Json -Compress -Depth 6)
+        Assert ($brief.user_decisions.Count -eq 1 -and $brief.user_decisions[0].question -eq 'Human decision' -and $brief.user_decisions[0].impact -eq 'T1' -and $brief.user_decisions[0].recommendation -eq 'Hold' -and !$brief.authority_granted) 'Decision not surfaced'
+        Assert (!(Get-TestBrief BUILD_EXECUTOR).user_decisions.Count) 'Unrelated approval details exposed'
+        $waiting=[IO.File]::ReadAllText($queuePath)
+        W $queuePath ($waiting.Replace('streamline-demo','other-project'))
+        $brief=Get-TestBrief
+        Assert (!$brief.user_decisions.Count -and $brief.reconcile_approvals -contains 'T1') 'Cross-project decisions trusted'
+        W $queuePath ($queue+"`n"+$row+"`n")
+        $brief=Get-TestBrief
+        Assert (!$brief.user_decisions.Count -and $brief.reconcile_approvals -contains 'T1') 'Resolved record became new question'
+        W $queuePath $waiting
         $resume = $baseFormal[0] | ConvertFrom-Json
         $resume.event_id='resume'; $resume.execution_id='E3'
         $eventPath=Join-Path $run 'resume.json'; W $eventPath ($resume | ConvertTo-Json -Compress)

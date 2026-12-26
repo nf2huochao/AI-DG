@@ -143,10 +143,31 @@ function Get-RelayStep($Status,$Progress) {
     }
 }
 
-function Get-WorkBrief($State,$Progress) {
+# The pending table describes questions. Only replay establishes which tasks remain parked.
+function Get-PendingQuestions($Project,$ProjectId,$TaskIds) {
+    $path=Join-Path $Project '.ai-governance/PENDING-HUMAN-APPROVALS.md'
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) { return }
+    if ((Read-CurrentFields $path @('Project ID')).project_id -cne $ProjectId) { return }
+    $waiting=$false
+    foreach ($line in [IO.File]::ReadLines($path,[Text.Encoding]::UTF8)) {
+        if ($line -match '^##\s+') {
+            $waiting=$line -match '^##\s+待审批事项\s*/\s*Waiting for Human\s*$'
+            continue
+        }
+        if (!$waiting -or $line.Trim() -notmatch '^\|.*\|$') { continue }
+        $cell=@($line.Trim().Split('|') | ForEach-Object { $_.Trim() })
+        if ($cell.Count -ne 9 -or $cell[2] -cnotin $TaskIds -or
+            $cell[7] -notin 'WAITING','WAIT-HUMAN','PENDING','待审批' -or !$cell[1] -or !$cell[3] -or $cell[3] -eq '-') { continue }
+        [pscustomobject]@{
+            id=$cell[1];task=$cell[2];question=$cell[3];recommendation=$cell[4];impact=$cell[5]
+        }
+    }
+}
+
+function Get-WorkBrief($State,$Progress,$Project,$ProjectId) {
     $out=[ordered]@{
         stage=$State.stage; next_owner=$State.next_owner; next_action=$State.next_action
-        scope='LOCAL_RECORDS_ONLY'; authority_granted=$false; may_start_mission=$false
+        scope='LOCAL_RECORDS_ONLY'; authority_granted=$false; may_start_mission=$false; may_publish=$false
         platform_attestation=$false; user_acceptance='NOT_AUTHENTICATED'
     }
     # Conflict, missing evidence and in-progress startup take precedence over the last logged task.
@@ -165,6 +186,21 @@ function Get-WorkBrief($State,$Progress) {
     $out.references=[ordered]@{contract=$m.contract_ref;handoff=$Progress.handoff_ref;review=$Progress.review_ref}
     $out.recorded_decision=$Progress.decision
     $out.parked_tasks=$Progress.parked_task_ids
+    $out.user_decisions=@()
+    $out.reconcile_approvals=@()
+    if ($State.stage -eq 'RESUME_RELAY' -and $State.planning.action -ne 'REVIEW_CHANGE' -and
+        $m.role -in 'CORE_ARCHITECT','MISSION_PLANNER') {
+        $tasks=@($out.parked_tasks)
+        if ($out.status -eq 'ESCALATE') { $tasks+=$out.task }
+        if ($tasks.Count) {
+            $rows=@(Get-PendingQuestions $Project $ProjectId $tasks)
+            foreach ($id in $tasks) {
+                $row=@($rows | Where-Object task -eq $id)
+                if ($row.Count -eq 1) { $out.user_decisions+=$row[0] }
+                else { $out.reconcile_approvals+=$id }
+            }
+        }
+    }
     $out.missing_review_links=$Progress.missing_review_links
     $out.legacy_feedback_gaps=$Progress.legacy_feedback_gaps
     if ($Progress.rolling) {
