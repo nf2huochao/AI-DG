@@ -6,7 +6,7 @@
 
 AI开发治理局（`$AIDG`）是一款开源 Skill。它让你在 Codex 里用三个看得见的独立对话管理长期项目。**天枢核**守住目标，**司策令**拆任务、验收和退修，**执造者**动手实现。需要第二意见时，还可以请**外参师**独立复核。写代码的 AI 不能给自己签字通过。
 
-![天枢核远眺，外参师观星，司策令推演，执造者在案前制作机关](docs/images/readme/four-roles-banner.webp)
+[![天枢核远眺，外参师观星，司策令推演，执造者在案前制作机关](https://cdn.jsdelivr.net/gh/nf2huochao/AI-DG@0249b8a2382fa96367122dbe0b84f3071719cf7d/docs/images/readme/four-roles-banner.webp)](docs/images/four-roles-banner.png)
 
 [**v2.0.0 公开测试版**](https://github.com/nf2huochao/AI-DG/releases/tag/v2.0.0)　·　[这次更新了什么](docs/RELEASE-v2.0.0.md)　·　[Apache-2.0](LICENSE)
 
@@ -64,7 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\ins
 
 同样一句“给笔记加上自动保存”，四个角色关注的是四件不同的事。
 
-<img src="docs/images/readme/core-architect.webp" align="left" width="48%" alt="天枢核">
+<a href="docs/images/roles/core-architect.png"><img src="https://cdn.jsdelivr.net/gh/nf2huochao/AI-DG@0249b8a2382fa96367122dbe0b84f3071719cf7d/docs/images/readme/core-architect.webp" align="left" width="48%" alt="天枢核"></a>
 
 ### 天枢核 · 定方向
 
@@ -75,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\ins
 <br clear="all">
 <br>
 
-<img src="docs/images/readme/mission-planner.webp" align="right" width="48%" alt="司策令">
+<a href="docs/images/roles/mission-planner.png"><img src="https://cdn.jsdelivr.net/gh/nf2huochao/AI-DG@0249b8a2382fa96367122dbe0b84f3071719cf7d/docs/images/readme/mission-planner.webp" align="right" width="48%" alt="司策令"></a>
 
 ### 司策令 · 拆任务，验结果
 
@@ -86,7 +86,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\ins
 <br clear="all">
 <br>
 
-<img src="docs/images/readme/build-executor.webp" align="left" width="48%" alt="执造者">
+<a href="docs/images/roles/build-executor.png"><img src="https://cdn.jsdelivr.net/gh/nf2huochao/AI-DG@0249b8a2382fa96367122dbe0b84f3071719cf7d/docs/images/readme/build-executor.webp" align="left" width="48%" alt="执造者"></a>
 
 ### 执造者 · 写代码，交证据
 
@@ -97,7 +97,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src "scripts\ins
 <br clear="all">
 <br>
 
-<img src="docs/images/readme/external-advisor.webp" align="right" width="48%" alt="外参师">
+<a href="docs/images/roles/external-advisor.png"><img src="https://cdn.jsdelivr.net/gh/nf2huochao/AI-DG@0249b8a2382fa96367122dbe0b84f3071719cf7d/docs/images/readme/external-advisor.webp" align="right" width="48%" alt="外参师"></a>
 
 ### 外参师 · 独立复核
 
